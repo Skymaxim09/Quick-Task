@@ -5,8 +5,8 @@ from django.contrib.auth import get_user_model
 def get_deleted_user():
     User = get_user_model()
     user, _ = User.objects.get_or_create(
-        username='deleted_user', 
-        defaults={'first_name': 'Unknown User'})
+        username='deleted_user', email='deleteduser@example.com'
+    )
     return user
 
 class Project(models.Model):
@@ -71,9 +71,14 @@ class Task(models.Model):
         MEDIUM = 'medium', 'Medium'
         HIGH = 'high', 'High'
 
-    user = models.ForeignKey(
+    owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET(get_deleted_user()),
+        related_name='tasks'
+    )
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.SET(get_deleted_user()),
         related_name='tasks'
     )
 
