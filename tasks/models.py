@@ -2,18 +2,16 @@ from django.db import models
 from django.conf import settings
 
 class Task(models.Model):
-    STATUS_CHOICES = [
-        ('Pending', 'Pending'),
-        ('In Progress', 'In Progress'),
-        ('Completed', 'Completed'),
-        ('Cancelled', 'Cancelled'),
-    ]
+    class StatusChoice(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        IN_PROGRESS = 'in progress', 'In Progress'
+        COMPLETED = 'completed', 'Completed'
+        CANCELLED = 'cancelled', 'Cancelled'
 
-    PRIORITY = [
-        ('Low', 'Low'),
-        ('Medium', 'Medium'),
-        ('High', 'High'),
-    ]
+    class PriorityChoice(models.TextChoices):
+        LOW = 'low', 'Low'
+        MEDIUM = 'medium', 'Medium'
+        HIGH = 'high', 'High'
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -21,11 +19,30 @@ class Task(models.Model):
         related_name='tasks'
     )
 
-    id = models.AutoField(primary_key=True)
-    title = models.CharField(default=True, max_length=200)
-    description = models.CharField(null=True, blank=True, max_length=200)
-    status = models.CharField(default="Pending", max_length=100)
-    priority = models.CharField(default="Medium", max_length=100)
-    due_date = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    title = models.CharField(
+        max_length=100, default="Untitled", verbose_name='Tên tác vụ'
+    )
+    description = models.TextField(
+        max_length=500, blank=True, null=True, verbose_name='Mô tả'
+    )
+    status = models.CharField(
+        max_length=20, choices=StatusChoice.choices, default=StatusChoice.PENDING, verbose_name='Trạng thái'
+    )
+    priority = models.CharField(
+        max_length=20, choices=PriorityChoice.choices, default=PriorityChoice.MEDIUM, verbose_name='Độ ưu tiên'
+    )
+    due_date = models.DateTimeField(
+        verbose_name='Ngày đến hạn'
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True, verbose_name='Ngày tạo tác vụ'
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True, verbose_name='Ngày cập nhật'
+    )
+    is_overdue = models.BooleanField(
+        default=False, verbose_name='Quá hạn'
+    )
+    
+    def __str__(self):
+        return self.title
