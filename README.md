@@ -1,10 +1,17 @@
 # Website Quick Task
-Quản lý tác vụ theo nhóm
+website quản lý tác vụ
 
 ## Hiện tại
 - Đã cấu hình cơ bản cho project gồm:
   - 3 app: tasks(app chính), auths, cores
   - Cấu hình static và media
+- Đã hoàn tất khởi tạo models User, Project, Project Member, Task
+- Hiện chưa makemigrations
+
+## Tiếp theo
+- Thực hiện chức năng quản lý người dùng:
+  - Đăng nhập/Đăng ký/Đăng xuất
+  - Xem, sửa thông tin tài khoản
 
 ## Cách khởi chạy
 1. Tạo Venv và tải thư viện
@@ -12,7 +19,3 @@ Quản lý tác vụ theo nhóm
 python -m venv .env
 python -m pip install -r requirements.txt
 ```
-
-## Lưu ý khi phát triển
-**Tuân thủ quy tắc Git Flow**
-Chi tiết liên hệ nhóm trưởng
