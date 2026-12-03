@@ -21,9 +21,9 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('tasks.urls')),
-    path('', include('auths.urls')),
-    path('', include('cores.urls')),
+    # path('', include('tasks.urls')),
+    # path('', include('auths.urls')),
+    # path('', include('cores.urls')),
 ]
 
 if settings.DEBUG:
