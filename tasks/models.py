@@ -43,7 +43,7 @@ class Project(models.Model):
     
 class ProjectMember(models.Model):
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET(get_deleted_user), related_name='projects', verbose_name='Người tham gia'
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='projects', verbose_name='Người tham gia'
     )
     project = models.ForeignKey(
         Project, on_delete=models.CASCADE, related_name='members', verbose_name='Dự án tham gia'
