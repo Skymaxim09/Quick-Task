@@ -1,13 +1,6 @@
 from django.db import models
 from django.conf import settings
-from django.contrib.auth import get_user_model
-
-def get_deleted_user():
-    User = get_user_model()
-    user, _ = User.objects.get_or_create(
-        username='deleted_user', email='deleteduser@example.com'
-    )
-    return user
+from auths.utils import get_deleted_user
 
 class Project(models.Model):
     class StatusChoice(models.TextChoices):
@@ -17,10 +10,10 @@ class Project(models.Model):
         CLOSED = 'closed', 'Closed'
         
     project_owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET(get_deleted_user()), related_name='projects', verbose_name='Owner dự án'
+        settings.AUTH_USER_MODEL, on_delete=models.SET(get_deleted_user), related_name='created_projects', verbose_name='Owner dự án'
     )
-    members = models.ManyToManyField(
-        settings.AUTH_USER_MODEL, through='ProjectMember', related_name='projects', verbose_name='Thành viên dự án'
+    member = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, through='ProjectMember', related_name='joined_projects', verbose_name='Thành viên dự án'
     )
     title = models.CharField(
         max_length=150, default='Untitled', verbose_name='Tên dự án'
@@ -50,7 +43,7 @@ class Project(models.Model):
     
 class ProjectMember(models.Model):
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET(get_deleted_user()), related_name='projects', verbose_name='Người tham gia'
+        settings.AUTH_USER_MODEL, on_delete=models.SET(get_deleted_user), related_name='projects', verbose_name='Người tham gia'
     )
     project = models.ForeignKey(
         Project, on_delete=models.CASCADE, related_name='members', verbose_name='Dự án tham gia'
@@ -73,12 +66,12 @@ class Task(models.Model):
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.SET(get_deleted_user()),
-        related_name='tasks'
+        on_delete=models.SET(get_deleted_user),
+        related_name='created_tasks'
     )
     project = models.ForeignKey(
         Project,
-        on_delete=models.SET(get_deleted_user()),
+        on_delete=models.CASCADE,
         related_name='tasks'
     )
 
