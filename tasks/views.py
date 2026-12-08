@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db import transaction, IntegrityError, OperationalError, DatabaseError
+from django.db import transaction, DatabaseError
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from .models import Project
@@ -21,7 +22,7 @@ def create_project(request):
                 form.save_m2m()
                 return redirect('project_detail', pk=project.pk)
         except DatabaseError:
-            logger.exception('Lỗi khi tạo project')
+            logger.exception('Lỗi khi tạo project.')
             form.add_error(None, 'Đã có lỗi xảy ra, vui lòng thử lại.')
     return render(request, 'project_create.html', {'form': form})
 
@@ -39,7 +40,7 @@ def update_project(request, pk):
         try:
             with transaction.atomic():
                 project = get_object_or_404(
-                    Project.objects.select_for_update(), pk=pk
+                    Project.objects.select_for_update(), pk=pk, 
                 )
                 form = ProjectForm(request.POST, instance=project)
                 if not form.is_valid():
@@ -50,7 +51,7 @@ def update_project(request, pk):
                     form.save()
                 return redirect('project_detail')
         except DatabaseError:
-            logger.exception('Lỗi khi sửa project')
+            logger.exception('Lỗi khi sửa project.')
             form.add_error(None, 'Hệ thống đang bận, vui lòng chờ và thử lại sau.')
     else:
         project = get_object_or_404(Project, pk=pk)
@@ -60,12 +61,13 @@ def update_project(request, pk):
 @login_required
 @require_POST
 def delete_project(request, pk):
+    project = get_object_or_404(Project, pk=pk, project_owner=request.user)
     try:
-        with transaction.atomic():
-            project = get_object_or_404(
-                Project.objects.select_for_update(), pk=pk
-            )
-            project.delete()
+        project.delete()
     except DatabaseError:
-        pass
-        
+        logger.exception('Lỗi khi xóa project.')
+        messages.error('Xóa dự án thất bại.')
+        return redirect('project_detail', pk=pk)
+    
+    messages.success('Xóa dự án thành công.')
+    return redirect('home')
