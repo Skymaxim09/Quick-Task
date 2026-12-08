@@ -39,6 +39,13 @@ def get_project(request, pk):
     return render(request, 'project_detail.html', {
         'project': project, 'usernames': usernames
     })
+    
+@login_required
+def get_project_list(request):
+    projects = Project.objects.filter(
+        Q(project_owner=request.user) | Q(member=request.user)
+    )
+    return render(request, 'project_list.html', {'projects': projects})
 
 @login_required
 def update_project(request, pk):
