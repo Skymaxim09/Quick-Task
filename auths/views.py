@@ -20,12 +20,12 @@ def login_view(request):
         
         messages.error(request, 'Sai email hoặc mật khẩu đăng nhập')
     
-    return render(request, 'login.html')
+    return render(request, 'auth/login.html')
    
 @require_POST
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    return redirect('home')
 
 def signup_view(request):
     if request.user.is_authenticated:
@@ -39,5 +39,5 @@ def signup_view(request):
             return redirect('home')
     else:
         form = SignUpForms()
-    return render(request, 'signup.html', {'form': form})
+    return render(request, 'auth/signup.html', {'form': form})
         
