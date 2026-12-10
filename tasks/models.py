@@ -51,6 +51,13 @@ class ProjectMember(models.Model):
     joined_at = models.DateTimeField(
         auto_now_add=True, verbose_name='Ngày tham gia'
     )
+    
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'project'], name='unique_project_member'
+            )
+        ]
 
 class Task(models.Model):
     class StatusChoice(models.TextChoices):

@@ -136,3 +136,5 @@ MAILERS = {
 }
 
 AUTH_USER_MODEL = 'auths.User'
+
+LOGIN_URL = '/auth/login/'
