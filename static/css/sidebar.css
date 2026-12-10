@@ -1,0 +1,364 @@
+/* KIẾN NGHỊ: sidebar.css - dòng 1 đến hết file - file CSS thuần (không cần build Tailwind). Mọi màu dùng var(--color-*) lấy từ :root của output.css, kèm giá trị dự phòng (fallback) đúng mã trong color palette nên vẫn hiển thị đúng nếu chưa chèn palette vào output.css. */
+
+/* ---------- Kích thước ---------- */
+:root {
+  --sidebar-width: 16rem;
+  --sidebar-width-collapsed: 4.5rem;
+}
+
+/* ---------- Khung trang: sidebar + nội dung ---------- */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--color-page, #F8FAFC);
+  color: var(--color-text, #0F172A);
+}
+
+.app-main {
+  flex: 1 1 0%;
+  min-width: 0; /* cho phép nội dung co lại, không đẩy vỡ layout */
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  flex: 0 0 auto;
+  width: var(--sidebar-width);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  background-color: var(--color-surface, #FFFFFF);
+  border-right: 1px solid var(--color-border, #E2E8F0);
+  z-index: 40;
+  transition: width 0.2s ease;
+}
+
+.sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0 0.25rem 0.25rem; /* logo sát lề trái */
+  min-height: 2.75rem;
+}
+
+.sidebar__brand {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--color-text, #0F172A);
+}
+
+.sidebar__brand span {
+  color: var(--color-primary-600, #2563EB);
+}
+
+.sidebar__toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  color: var(--color-text-muted, #475569);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar__toggle:hover {
+  background-color: var(--color-primary-50, #EFF6FF);
+  color: var(--color-primary-600, #2563EB);
+}
+
+.sidebar__toggle i {
+  transition: transform 0.2s ease;
+}
+
+.sidebar__divider {
+  flex: none;
+  margin: 0.5rem 0 0.75rem;
+  border: 0;
+  border-top: 1px solid var(--color-border, #E2E8F0);
+}
+
+/* ---------- Menu chính ---------- */
+.sidebar__nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto; /* khi phóng to trình duyệt, menu cuộn thay vì tràn */
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  color: var(--color-text-muted, #475569);
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-icon {
+  flex: none;
+  width: 1.5rem;
+  text-align: center;
+  font-size: 1.125rem;
+  transition: transform 0.2s ease;
+}
+
+.nav-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Hover (mục chưa active): nền xanh nhạt nổi lên + chữ/icon đậm màu */
+.nav-item:hover {
+  background-color: var(--color-primary-50, #EFF6FF);
+  color: var(--color-primary-600, #2563EB);
+  box-shadow: 0 2px 8px rgb(37 99 235 / 0.12);
+}
+
+.nav-item:hover .nav-icon {
+  transform: scale(1.08);
+}
+
+/* Active: giống ảnh mẫu — nền primary-100, chữ đậm xanh */
+.nav-item.is-active,
+.nav-item.is-active:hover {
+  background-color: var(--color-primary-100, #DBEAFE);
+  color: var(--color-primary-700, #1D4ED8);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+/* ---------- Khu vực người dùng ---------- */
+.sidebar__footer {
+  flex: none;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border, #E2E8F0);
+}
+
+.user-menu {
+  position: relative;
+}
+
+.user-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  text-align: left;
+  color: var(--color-text, #0F172A);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.user-menu:hover .user-trigger,
+.user-menu:focus-within .user-trigger {
+  background-color: var(--color-primary-50, #EFF6FF);
+}
+
+.user-trigger__avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background-color: var(--color-primary-100, #DBEAFE);
+  color: var(--color-primary-700, #1D4ED8);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.user-trigger__meta {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.user-trigger__name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.user-trigger__chevron {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--color-text-placeholder, #94A3B8);
+}
+
+/* Menu bật lên phía trên khi hover / focus (padding-bottom tạo "cầu nối" để không mất hover) */
+.user-menu__dropdown {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 100%;
+  min-width: 13rem;
+  padding-bottom: 0.5rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  z-index: 50;
+}
+
+.user-menu:hover .user-menu__dropdown,
+.user-menu:focus-within .user-menu__dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.user-menu__panel {
+  padding: 0.375rem;
+  background-color: var(--color-surface, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.12);
+}
+
+.user-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--color-text-muted, #475569);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.user-menu__item i {
+  width: 1.25rem;
+  text-align: center;
+}
+
+.user-menu__item:hover {
+  background-color: var(--color-primary-50, #EFF6FF);
+  color: var(--color-primary-600, #2563EB);
+}
+
+.user-menu__item--danger:hover {
+  background-color: rgb(239 68 68 / 0.08);
+  color: var(--color-status-overdue, #EF4444);
+}
+
+/* Nút Đăng nhập (khi chưa đăng nhập) */
+.btn-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background-color: var(--color-primary-600, #2563EB);
+  color: #FFFFFF;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  transition: background-color 0.2s ease;
+}
+
+.btn-login:hover {
+  background-color: var(--color-primary-700, #1D4ED8);
+}
+
+/* ---------- Trạng thái thu gọn (class đặt trên <html>) ---------- */
+.sidebar-collapsed .sidebar {
+  width: var(--sidebar-width-collapsed);
+}
+
+.sidebar-collapsed .sidebar__brand,
+.sidebar-collapsed .nav-label,
+.sidebar-collapsed .user-trigger__meta {
+  display: none;
+}
+
+.sidebar-collapsed .sidebar__header {
+  justify-content: center;
+  padding-left: 0;
+}
+
+.sidebar-collapsed .sidebar__toggle i {
+  transform: rotate(180deg);
+}
+
+/* ---------- Backdrop (chỉ dùng trên mobile) ---------- */
+.sidebar-backdrop {
+  display: none;
+}
+
+/* ---------- Mobile: sidebar luôn là thanh icon, mở rộng sẽ nổi lên trên nội dung ---------- */
+@media (max-width: 767.98px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+  }
+
+  .app-main {
+    margin-left: var(--sidebar-width-collapsed);
+  }
+
+  html:not(.sidebar-collapsed) .sidebar {
+    box-shadow: 0 0 40px rgb(15 23 42 / 0.25);
+  }
+
+  html:not(.sidebar-collapsed) .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgb(15 23 42 / 0.4);
+    z-index: 30;
+  }
+}
+
+/* ---------- Truy cập bàn phím & giảm chuyển động ---------- */
+.sidebar a:focus-visible,
+.sidebar button:focus-visible {
+  outline: 2px solid var(--color-primary-500, #3B82F6);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar *,
+  .user-menu__dropdown {
+    transition-duration: 0.01ms !important;
+  }
+}

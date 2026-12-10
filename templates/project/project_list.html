@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dự án của tôi · quickTask{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/project_list.css' %}">
+
+<div class="project-page">
+
+    {# ---------- Tiêu đề + tìm kiếm + bộ lọc + tạo dự án (cùng 1 form GET) ---------- #}
+    <form method="get" action="{% url 'project_list' %}" id="project-filter" class="pl-header" role="search">
+        <h1 class="pl-title">Dự án của tôi</h1>
+
+        <div class="pl-toolbar">
+            <div class="pl-search">
+                <i class="fa-solid fa-magnifying-glass pl-search__icon" aria-hidden="true"></i>
+                <input type="search" name="q" value="{{ q|default:'' }}" class="pl-search__input"
+                       placeholder="Tìm theo tên dự án" aria-label="Tìm dự án theo tên" autocomplete="off">
+            </div>
+
+            <details class="dropdown pl-filter">
+                <summary class="pl-btn pl-btn--secondary">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span>Bộ lọc</span>
+                    {% if filter_count %}<span class="pl-badge" aria-label="{{ filter_count }} bộ lọc đang bật">{{ filter_count }}</span>{% endif %}
+                    <i class="fa-solid fa-chevron-down dropdown__chevron" aria-hidden="true"></i>
+                </summary>
+
+                <div class="dropdown__panel pl-filter__panel">
+                    <fieldset class="pl-fieldset">
+                        <legend class="pl-fieldset__legend">Ngày đến hạn</legend>
+                        <div class="pl-daterange">
+                            <label class="pl-field">
+                                <span>Từ ngày</span>
+                                <input type="date" name="due_from" value="{{ due_from|default:'' }}" class="pl-input">
+                            </label>
+                            <label class="pl-field">
+                                <span>Đến ngày</span>
+                                <input type="date" name="due_to" value="{{ due_to|default:'' }}" class="pl-input">
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="pl-fieldset">
+                        <legend class="pl-fieldset__legend">Trạng thái</legend>
+                        <div class="pl-checks">
+                            <label class="pl-check">
+                                <input type="checkbox" name="status" value="todo" class="pl-check__input"{% if 'todo' in selected_statuses %} checked{% endif %}>
+                                <span class="pl-check__box" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                                <span class="pl-check__dot status--todo" aria-hidden="true"></span>
+                                <span>Todo</span>
+                            </label>
+                            <label class="pl-check">
+                                <input type="checkbox" name="status" value="doing" class="pl-check__input"{% if 'doing' in selected_statuses %} checked{% endif %}>
+                                <span class="pl-check__box" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                                <span class="pl-check__dot status--doing" aria-hidden="true"></span>
+                                <span>Doing</span>
+                            </label>
+                            <label class="pl-check">
+                                <input type="checkbox" name="status" value="finished" class="pl-check__input"{% if 'finished' in selected_statuses %} checked{% endif %}>
+                                <span class="pl-check__box" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                                <span class="pl-check__dot status--finished" aria-hidden="true"></span>
+                                <span>Finished</span>
+                            </label>
+                            <label class="pl-check">
+                                <input type="checkbox" name="status" value="closed" class="pl-check__input"{% if 'closed' in selected_statuses %} checked{% endif %}>
+                                <span class="pl-check__box" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                                <span class="pl-check__dot status--closed" aria-hidden="true"></span>
+                                <span>Closed</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="pl-filter__actions">
+                        <a href="{% url 'project_list' %}" class="pl-btn pl-btn--ghost">Đặt lại</a>
+                        <button type="submit" class="pl-btn pl-btn--primary">Áp dụng</button>
+                    </div>
+                </div>
+            </details>
+
+            <a href="{% url 'project_create' %}" class="pl-btn pl-btn--primary">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>Tạo dự án</span>
+            </a>
+        </div>
+    </form>
+
+    <hr class="pl-divider">
+
+    {# ---------- Thanh sắp xếp (các radio gắn vào form ở trên bằng thuộc tính form="project-filter") ---------- #}
+    {% with sort_value=sort|default:'due' %}
+    <div class="pl-sortbar">
+        <p class="pl-count">{{ projects|length }} dự án</p>
+
+        <details class="dropdown pl-sort">
+            <summary class="pl-btn pl-btn--secondary">
+                <i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i>
+                <span>Sắp xếp: <strong>{% if sort_value == 'name_asc' %}Tên A–Z{% elif sort_value == 'name_desc' %}Tên Z–A{% else %}Ngày đến hạn{% endif %}</strong></span>
+                <i class="fa-solid fa-chevron-down dropdown__chevron" aria-hidden="true"></i>
+            </summary>
+
+            <div class="dropdown__panel pl-sort__panel" role="radiogroup" aria-label="Sắp xếp dự án">
+                <label class="menu-option">
+                    <input type="radio" name="sort" value="due" form="project-filter" class="menu-option__input"{% if sort_value == 'due' %} checked{% endif %}>
+                    <i class="fa-regular fa-calendar menu-option__icon" aria-hidden="true"></i>
+                    <span class="menu-option__text">Ngày đến hạn</span>
+                    <i class="fa-solid fa-check menu-option__check" aria-hidden="true"></i>
+                </label>
+                <label class="menu-option">
+                    <input type="radio" name="sort" value="name_asc" form="project-filter" class="menu-option__input"{% if sort_value == 'name_asc' %} checked{% endif %}>
+                    <i class="fa-solid fa-arrow-down-a-z menu-option__icon" aria-hidden="true"></i>
+                    <span class="menu-option__text">Tên A–Z</span>
+                    <i class="fa-solid fa-check menu-option__check" aria-hidden="true"></i>
+                </label>
+                <label class="menu-option">
+                    <input type="radio" name="sort" value="name_desc" form="project-filter" class="menu-option__input"{% if sort_value == 'name_desc' %} checked{% endif %}>
+                    <i class="fa-solid fa-arrow-down-z-a menu-option__icon" aria-hidden="true"></i>
+                    <span class="menu-option__text">Tên Z–A</span>
+                    <i class="fa-solid fa-check menu-option__check" aria-hidden="true"></i>
+                </label>
+            </div>
+        </details>
+
+        <noscript>
+            <button type="submit" form="project-filter" class="pl-btn pl-btn--secondary">Áp dụng</button>
+        </noscript>
+    </div>
+    {% endwith %}
+
+    {# ---------- Lưới thẻ dự án / trạng thái trống ---------- #}
+    {% if projects %}
+    <section class="project-grid" aria-label="Danh sách dự án">
+        {% for project in projects %}
+            {% include 'components/project_card.html' with project=project only %}
+        {% endfor %}
+    </section>
+    {% else %}
+    <div class="pl-empty">
+        <span class="pl-empty__icon" aria-hidden="true"><i class="fa-regular fa-folder-open"></i></span>
+        {% if q or due_from or due_to or selected_statuses %}
+            <h2 class="pl-empty__title">Không có dự án nào khớp</h2>
+            <p class="pl-empty__text">Thử đổi từ khóa hoặc bỏ bớt bộ lọc để thấy nhiều dự án hơn.</p>
+            <a href="{% url 'project_list' %}" class="pl-btn pl-btn--secondary">Xóa bộ lọc</a>
+        {% else %}
+            <h2 class="pl-empty__title">Bạn chưa có dự án nào</h2>
+            <p class="pl-empty__text">Tạo dự án đầu tiên để bắt đầu theo dõi hạn chót và tiến độ.</p>
+            <a href="{% url 'project_create' %}" class="pl-btn pl-btn--primary">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>Tạo dự án</span>
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+(function () {
+    var form = document.getElementById('project-filter');
+    if (!form) return;
+    var dropdowns = Array.prototype.slice.call(document.querySelectorAll('.project-page .dropdown'));
+
+    // Chọn kiểu sắp xếp là áp dụng ngay (giữ nguyên tìm kiếm và bộ lọc đang có)
+    document.querySelectorAll('input[name="sort"][form="project-filter"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            if (form.requestSubmit) { form.requestSubmit(); } else { form.submit(); }
+        });
+    });
+
+    // Mỗi lúc chỉ mở một dropdown
+    dropdowns.forEach(function (d) {
+        d.addEventListener('toggle', function () {
+            if (!d.open) return;
+            dropdowns.forEach(function (other) { if (other !== d) other.open = false; });
+        });
+    });
+
+    // Bấm ra ngoài hoặc nhấn Esc để đóng
+    document.addEventListener('click', function (e) {
+        dropdowns.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false; });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        dropdowns.forEach(function (d) {
+            if (!d.open) return;
+            d.open = false;
+            var summary = d.querySelector('summary');
+            if (summary) summary.focus();
+        });
+    });
+})();
+</script>
+{% endblock %}

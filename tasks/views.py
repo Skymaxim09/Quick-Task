@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django.utils.dateparse import parse_date
 
 from .models import Project, ProjectMember
 from .forms import ProjectForm, ProjectStatusForm, ProjectAddMemberForm
@@ -32,8 +33,7 @@ def create_project(request):
         except DatabaseError:
             logger.exception('Lỗi khi tạo project.')
             form.add_error(None, 'Đã có lỗi xảy ra, vui lòng thử lại.')
-            
-    return render(request, 'project_create.html', {'form': form})
+    return render(request, 'project/project_create.html', {'form': form})
 
 # Project get detail views
 @login_required
@@ -43,24 +43,60 @@ def get_project(request, pk):
         pk=pk, member=request.user # Only member or owner can see project
     )
     usernames = project.member.values_list('username', flat=True) # list of member's username
-    
-    status_form = ProjectStatusForm(instance=project)
-    member_form = ProjectAddMemberForm(project=project)
-    
-    return render(request, 'project_detail.html', {
-        'project': project, 
-        'usernames': usernames,
-        'status_form': status_form,
-        'member_form': member_form
+    return render(request, 'project/project_detail.html', {
+        'project': project, 'usernames': usernames
     })
-    
+
 # Project get list views
+
+SORT_OPTIONS = {
+    'due': ('due_date', 'title'),
+    'name_asc': ('title',),
+    'name_desc': ('-title',),
+}
+
+def _parse_date(value):
+    try:
+        return parse_date(value)
+    except ValueError:
+        return None
+
 @login_required
 def get_project_list(request):
-    projects = Project.objects.filter(
-        member=request.user # Only project that user is its owner or member
-    )
-    return render(request, 'project_list.html', {'projects': projects})
+    projects = (
+        Project.objects
+        .filter(Q(project_owner=request.user) | Q(member=request.user))
+        .select_related('project_owner')
+        .distinct()
+    ) # Only project that user is its owner or member
+
+    q = request.GET.get('q', '').strip()
+    due_from = _parse_date(request.GET.get('due_from', ''))
+    due_to = _parse_date(request.GET.get('due_to', ''))
+    selected_statuses = [s for s in request.GET.getlist('status') if s in Project.StatusChoice.values]
+    sort = request.GET.get('sort', 'due')
+    if sort not in SORT_OPTIONS:
+        sort = 'due'
+
+    if q:
+        projects = projects.filter(title__icontains=q)
+    if due_from:
+        projects = projects.filter(due_date__gte=due_from)
+    if due_to:
+        projects = projects.filter(due_date__lte=due_to)
+    if selected_statuses:
+        projects = projects.filter(status__in=selected_statuses)
+    projects = projects.order_by(*SORT_OPTIONS[sort])
+
+    return render(request, 'project/project_list.html', {
+        'projects': projects,
+        'q': q,
+        'due_from': due_from.isoformat() if due_from else '',
+        'due_to': due_to.isoformat() if due_to else '',
+        'selected_statuses': selected_statuses,
+        'sort': sort,
+        'filter_count': bool(due_from) + bool(due_to) + len(selected_statuses),
+    })
 
 # Project update views
 @login_required
@@ -77,7 +113,7 @@ def update_project(request, pk):
                 form = ProjectForm(request.POST, instance=project)
                 
                 if not form.is_valid():
-                    return render(request, 'project_update.html', {'form': form})
+                    return render(request, 'project/project_update.html', {'form': form})
                 
                 if form.has_changed():
                     project.save(update_fields=form.changed_data) # Only update fields that have changed
@@ -96,7 +132,7 @@ def update_project(request, pk):
         
     project = get_object_or_404(Project, pk=pk, project_owner=request.user)
     form = ProjectForm(instance=project)
-    return render(request, 'project_update.html', {'form': form})
+    return render(request, 'project/project_update.html', {'form': form})
         
     # project = get_object_or_404(
     #     Project, pk=pk, project_owner=request.user
@@ -111,7 +147,7 @@ def update_project(request, pk):
     #     except DatabaseError:
     #         logger.exception('Lỗi khi sửa project.')
     #         form.add_error(None, 'Hệ thống đang bận, vui lòng chờ và thử lại sau.')
-    # return render(request, 'project_update.html', {'form': form})
+    # return render(request, 'project/project_update.html', {'form': form})
 
 # Project delete views
 @login_required
@@ -128,8 +164,8 @@ def delete_project(request, pk):
         messages.error(request, 'Xóa dự án thất bại.')
         return redirect('project_detail', pk=pk)
     
-    messages.success(request, 'Xóa dự án thành công.')
-    return redirect('home')
+    messages.success('Xóa dự án thành công.')
+    return redirect('project_list')
 
 # Project change status views
 @login_required

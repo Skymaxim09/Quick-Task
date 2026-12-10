@@ -1,0 +1,139 @@
+{% comment %}
+    components/sidebar.html — Thanh điều hướng bên trái (quickTask)
+    Được include trong base.html bằng thẻ include.
+    Yêu cầu: context processor 'django.template.context_processors.request'
+    đã bật trong settings.TEMPLATES (mặc định của Django).
+{% endcomment %}
+
+{% comment %}
+    Cú pháp "url ... as biến" không báo lỗi nếu tên URL chưa tồn tại (biến sẽ rỗng),
+    nên trang không bị crash khi các trang tương ứng chưa được tạo.
+{% endcomment %}
+{% url 'home' as home_url %}
+{% url 'my_tasks' as my_tasks_url %}
+{% url 'project_list' as project_list_url %}
+{% url 'login' as login_url %}
+{% url 'logout' as logout_url %}
+{% url 'account' as account_url %}
+
+{% with current=request.resolver_match.url_name %}
+<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+<aside class="sidebar" id="sidebar">
+    {# ---------- Logo + nút thu gọn ---------- #}
+    <div class="sidebar__header">
+        <a href="{{ home_url|default:'#' }}" class="sidebar__brand" aria-label="quickTask – Trang chủ">quick<span>Task</span></a>
+        <button type="button" class="sidebar__toggle" id="sidebarToggle"
+                aria-controls="sidebar" aria-expanded="true" aria-label="Thu gọn thanh điều hướng">
+            <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <hr class="sidebar__divider">
+
+    {# ---------- Menu chính ---------- #}
+    <nav class="sidebar__nav" aria-label="Điều hướng chính">
+        <a href="{{ home_url }}"
+           class="nav-item{% if current == 'home' %} is-active{% endif %}"
+           title="Trang chủ"{% if current == 'home' %} aria-current="page"{% endif %}>
+            <i class="fa-solid fa-house nav-icon" aria-hidden="true"></i>
+            <span class="nav-label">Trang chủ</span>
+        </a>
+
+        <a href="{{ my_tasks_url|default:'#' }}"
+           class="nav-item{% if current == 'my_tasks' %} is-active{% endif %}"
+           title="Nhiệm vụ của tôi"{% if current == 'my_tasks' %} aria-current="page"{% endif %}>
+            <i class="fa-solid fa-list-check nav-icon" aria-hidden="true"></i>
+            <span class="nav-label">Nhiệm vụ của tôi</span>
+        </a>
+
+        {# Active cho mọi trang có url name bắt đầu bằng "project_" (list/create/detail/update/delete) #}
+        <a href="{{ project_list_url }}"
+           class="nav-item{% if 'project_' in current %} is-active{% endif %}"
+           title="Dự án"{% if 'project_' in current %} aria-current="page"{% endif %}>
+            <i class="fa-regular fa-folder nav-icon" aria-hidden="true"></i>
+            <span class="nav-label">Dự án</span>
+        </a>
+    </nav>
+
+    {# ---------- Khu vực người dùng ---------- #}
+    <div class="sidebar__footer">
+        {% if user.is_authenticated %}
+        <div class="user-menu">
+            <div class="user-menu__dropdown">
+                <div class="user-menu__panel" role="menu">
+                    <a href="{{ account_url }}" class="user-menu__item" role="menuitem">
+                        <i class="fa-regular fa-user" aria-hidden="true"></i>
+                        <span>Tài khoản</span>
+                    </a>
+                    <form method="post" action="{{ logout_url }}">
+                        {% csrf_token %}
+                        <button type="submit" class="user-menu__item user-menu__item--danger" role="menuitem">
+                            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                            <span>Đăng xuất</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <button type="button" class="user-trigger" aria-haspopup="menu"
+                    title="{{ user.get_full_name|default:user.username }}">
+                <span class="user-trigger__avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+                <span class="user-trigger__meta">
+                    <span class="user-trigger__name">{{ user.get_full_name|default:user.username }}</span>
+                    <i class="fa-solid fa-chevron-up user-trigger__chevron" aria-hidden="true"></i>
+                </span>
+            </button>
+        </div>
+        {% else %}
+        <a href="{{ login_url }}" class="btn-login" title="Đăng nhập">
+            <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
+            <span class="nav-label">Đăng nhập</span>
+        </a>
+        {% endif %}
+    </div>
+</aside>
+{% endwith %}
+
+<script>
+(function () {
+    var KEY = 'qt-sidebar-collapsed';
+    var root = document.documentElement;
+    var btn = document.getElementById('sidebarToggle');
+    var backdrop = document.getElementById('sidebarBackdrop');
+    var desktop = window.matchMedia('(min-width: 768px)');
+
+    function isCollapsed() { return root.classList.contains('sidebar-collapsed'); }
+
+    function syncButton() {
+        var collapsed = isCollapsed();
+        btn.setAttribute('aria-expanded', String(!collapsed));
+        btn.setAttribute('aria-label', collapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng');
+    }
+
+    function setCollapsed(value) {
+        root.classList.toggle('sidebar-collapsed', value);
+        // Chỉ ghi nhớ lựa chọn trên màn hình lớn; trên mobile luôn mặc định thu gọn.
+        if (desktop.matches) {
+            try { localStorage.setItem(KEY, value ? '1' : '0'); } catch (e) {}
+        }
+        syncButton();
+    }
+
+    btn.addEventListener('click', function () { setCollapsed(!isCollapsed()); });
+    if (backdrop) backdrop.addEventListener('click', function () { setCollapsed(true); });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !desktop.matches && !isCollapsed()) setCollapsed(true);
+    });
+
+    // Khi thu/phóng cửa sổ qua mốc 768px: áp lại trạng thái phù hợp
+    desktop.addEventListener('change', function (e) {
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (err) {}
+        root.classList.toggle('sidebar-collapsed', e.matches ? saved === '1' : true);
+        syncButton();
+    });
+
+    syncButton();
+})();
+</script>

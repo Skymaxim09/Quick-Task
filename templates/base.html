@@ -6,10 +6,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}To-do App{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {# Áp trạng thái thu gọn của sidebar trước khi trang vẽ ra, tránh bị "giật" khi tải trang #}
+    <script>
+        (function () {
+            var collapsed = window.innerWidth < 768;
+            try {
+                if (!collapsed) collapsed = localStorage.getItem('qt-sidebar-collapsed') === '1';
+            } catch (e) {}
+            if (collapsed) document.documentElement.classList.add('sidebar-collapsed');
+        })();
+    </script>
 </head>
 <body class="bg-gray-100 text-gray-800">
-    <div class="max-w-3xl mx-auto p-6">
-        {% block content %}{% endblock %}
+    <div class="app-shell">
+        {% include 'components/sidebar.html' %}
+
+        <main class="app-main">
+            <div class="max-w-3xl mx-auto p-6">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
     </div>
 </body>
 </html>

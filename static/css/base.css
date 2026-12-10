@@ -1,0 +1,179 @@
+@import "sidebar.css";
+@import "project_list.css";
+
+
+/* =====================================================================
+   1) MÀU TRẠNG THÁI DỰ ÁN (dùng chung cho badge, chấm màu trong bộ lọc...)
+   ===================================================================== */
+.status--todo     { --status-color: var(--color-status-todo, #3B82F6); }
+.status--doing    { --status-color: var(--color-status-doing, #F59E0B); }
+.status--finished { --status-color: var(--color-status-finished, #22C55E); }
+.status--closed   { --status-color: var(--color-status-closed, #8B5CF6); }
+
+/* =====================================================================
+   2) THẺ — PHẦN CHUNG: khung + animation nổi lên / hạ xuống
+   Dùng cho mọi thẻ: <a class="card ..."> hoặc <div class="card ...">
+   ===================================================================== */
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.25rem;
+  background-color: var(--color-surface, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 2px 8px rgb(15 23 42 / 0.04);
+  color: var(--color-text, #0F172A);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* Hover: nổi lên */
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-primary-300, #93C5FD);
+  box-shadow: 0 12px 24px rgb(37 99 235 / 0.12), 0 4px 8px rgb(15 23 42 / 0.06);
+}
+
+/* Bấm giữ: hạ xuống như nhấn nút */
+.card:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.08);
+  transition-duration: 0.08s;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-primary-500, #3B82F6);
+  outline-offset: 3px;
+}
+
+/* =====================================================================
+   3) THẺ DỰ ÁN — PHẦN RIÊNG: nội dung bên trong
+   ===================================================================== */
+.project-card {
+  gap: 1rem;
+}
+
+/* Hàng 1: tên dự án + trạng thái */
+.project-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.project-card__title {
+  flex: 1 1 0%;
+  min-width: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-text, #0F172A);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Thông tin phụ: luôn nằm sát đáy thẻ để các thẻ cùng hàng đều nhau */
+.project-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--color-border, #E2E8F0);
+}
+
+.project-card__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted, #475569);
+}
+
+.project-card__icon {
+  flex: none;
+  width: 1rem;
+  text-align: center;
+  color: var(--color-text-placeholder, #94A3B8);
+}
+
+.project-card__label {
+  flex: 0 0 4.75rem;
+}
+
+.project-card__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--color-text, #0F172A);
+}
+
+/* Quá hạn (is_overdue) */
+.project-card__row.is-overdue .project-card__icon,
+.project-card__row.is-overdue .project-card__value {
+  color: var(--color-status-overdue, #EF4444);
+}
+
+.project-card__overdue {
+  flex: none;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 9999px;
+  background-color: rgb(239 68 68 / 0.1);
+  color: var(--color-status-overdue, #EF4444);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+/* Badge trạng thái */
+.status-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  background-color: var(--color-primary-50, #EFF6FF);
+  color: var(--status-color, #475569);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+.status-badge::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--status-color, #475569);
+}
+
+/* Trình duyệt hỗ trợ color-mix: nền nhạt + chữ đậm hơn để dễ đọc */
+@supports (color: color-mix(in srgb, red 50%, black)) {
+  .status-badge {
+    background-color: color-mix(in srgb, var(--status-color, #475569) 13%, #FFFFFF);
+    color: color-mix(in srgb, var(--status-color, #475569) 65%, #000000);
+  }
+}
+
+/* ---------- Giảm chuyển động ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition-duration: 0.01ms !important;
+  }
+
+  .card:hover,
+  .card:active {
+    transform: none;
+  }
+}
