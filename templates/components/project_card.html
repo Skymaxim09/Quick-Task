@@ -1,0 +1,21 @@
+<a href="{% url 'project_detail' project.pk %}" class="card project-card">
+    <div class="project-card__head">
+        <h2 class="project-card__title" title="{{ project.title }}">{{ project.title }}</h2>
+        <span class="status-badge status--{{ project.status }}">{{ project.get_status_display }}</span>
+    </div>
+
+    <div class="project-card__meta">
+        <div class="project-card__row{% if project.is_overdue %} is-overdue{% endif %}">
+            <i class="fa-regular fa-calendar project-card__icon" aria-hidden="true"></i>
+            <span class="project-card__label">Đến hạn</span>
+            <time class="project-card__value" datetime="{{ project.due_date|date:'Y-m-d' }}">{{ project.due_date|date:"d/m/Y" }}</time>
+            {% if project.is_overdue %}<span class="project-card__overdue">Quá hạn</span>{% endif %}
+        </div>
+
+        <div class="project-card__row">
+            <i class="fa-regular fa-user project-card__icon" aria-hidden="true"></i>
+            <span class="project-card__label">Chủ dự án</span>
+            <span class="project-card__value">{{ project.project_owner.username }}</span>
+        </div>
+    </div>
+</a>
