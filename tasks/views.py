@@ -31,9 +31,8 @@ def create_project(request):
 @login_required
 def get_project(request, pk):
     project = get_object_or_404(
-        Project.objects.select_related('project_owner'), 
-        Q(project_owner=request.user) | Q(member=request.user),
-        pk=pk
+        Project.objects.select_related('project_owner'),
+        pk=pk, member=request.user
     )
     usernames = project.member.values_list('username', flat=True)
     return render(request, 'project_detail.html', {
@@ -43,7 +42,7 @@ def get_project(request, pk):
 @login_required
 def get_project_list(request):
     projects = Project.objects.filter(
-        Q(project_owner=request.user) | Q(member=request.user)
+        member=request.user
     )
     return render(request, 'project_list.html', {'projects': projects})
 
@@ -100,8 +99,8 @@ def delete_project(request, pk):
         project.delete()
     except DatabaseError:
         logger.exception('Lỗi khi xóa project.')
-        messages.error('Xóa dự án thất bại.')
+        messages.error(request, 'Xóa dự án thất bại.')
         return redirect('project_detail', pk=pk)
     
-    messages.success('Xóa dự án thành công.')
+    messages.success(request, 'Xóa dự án thành công.')
     return redirect('home')
