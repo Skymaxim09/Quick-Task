@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.title }} – quickTask{% endblock %}
+{% block container_class %}page-wide{% endblock %}
+
+{% block content %}
+{% with members=project.members.all tasks=project.tasks.all %}
+{% with member_count=members|length task_count=tasks|length %}
+<div class="project-detail">
+
+    {# ---------- Thông báo (messages framework) ---------- #}
+    {% if messages %}
+    <div class="pd-alerts">
+        {% for message in messages %}
+        <div class="pd-alert pd-alert--{{ message.tags }}" role="alert">
+            <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}" aria-hidden="true"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# ---------- Hàng 1: tên dự án (trái) + 3 nút (phải) ---------- #}
+    <header class="pd-header">
+        <div class="pd-header__title">
+            <h1 class="pd-title">{{ project.title }}</h1>
+            {% if project.is_overdue %}
+            <span class="pd-overdue"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Quá hạn</span>
+            {% endif %}
+        </div>
+
+        <div class="pd-actions">
+            {% if project.project_owner_id == request.user.pk %}
+            {# Đổi trạng thái ngay tại trang: tự gửi form khi chọn #}
+            <form method="post" action="{% url 'project_change_status' project.pk %}" class="pd-status-form">
+                {% csrf_token %}
+                <label class="pd-status-select status--{{ project.status }}">
+                    <select name="status" data-autosubmit aria-label="Trạng thái dự án">
+                        <option value="todo"{% if project.status == 'todo' %} selected{% endif %}>Cần làm</option>
+                        <option value="doing"{% if project.status == 'doing' %} selected{% endif %}>Đang làm</option>
+                        <option value="finished"{% if project.status == 'finished' %} selected{% endif %}>Hoàn thành</option>
+                        <option value="closed"{% if project.status == 'closed' %} selected{% endif %}>Đã đóng</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </label>
+                <noscript><button type="submit" class="pd-btn pd-btn--ghost">Lưu</button></noscript>
+            </form>
+
+            <a href="{% url 'project_update' project.pk %}" class="pd-btn pd-btn--ghost">
+                <i class="fa-solid fa-pen" aria-hidden="true"></i><span>Chỉnh sửa</span>
+            </a>
+            <button type="button" class="pd-btn pd-btn--danger" data-open="deleteDialog">
+                <i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Xóa dự án</span>
+            </button>
+            {% else %}
+            {# Thành viên (không phải owner) chỉ được xem trạng thái #}
+            <span class="status-badge status--{{ project.status }}">
+                {% if project.status == 'todo' %}Cần làm{% elif project.status == 'doing' %}Đang làm{% elif project.status == 'finished' %}Hoàn thành{% else %}Đã đóng{% endif %}
+            </span>
+            {% endif %}
+        </div>
+    </header>
+
+    <hr class="pd-divider">
+
+    {# ---------- Mô tả (cả hàng) ---------- #}
+    <section class="card card--static pd-card" aria-labelledby="descTitle">
+        <h2 class="pd-card__title" id="descTitle"><i class="fa-solid fa-align-left" aria-hidden="true"></i> Mô tả dự án</h2>
+        {% if project.description %}
+        <p class="pd-desc">{{ project.description }}</p>
+        {% else %}
+        <p class="pd-muted">Dự án chưa có mô tả. Bấm “Chỉnh sửa” để thêm nội dung.</p>
+        {% endif %}
+    </section>
+
+    {# ---------- Hàng thông tin: hạn, ngày tạo, chủ dự án, thành viên ---------- #}
+    <div class="pd-grid">
+        <section class="card card--static pd-card" aria-labelledby="dueTitle">
+            <h2 class="pd-card__title" id="dueTitle"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Ngày đến hạn</h2>
+            <p class="pd-card__value{% if project.is_overdue %} is-overdue{% endif %}">{{ project.due_date|date:"d/m/Y" }}</p>
+            {# days_left do views.py truyền vào; nếu chưa có thì bộ đếm tự ẩn #}
+            {% if days_left is not None %}
+            <p class="pd-chip{% if days_left < 0 %} pd-chip--overdue{% elif days_left <= 3 %} pd-chip--soon{% endif %}">
+                <i class="fa-regular fa-hourglass-half" aria-hidden="true"></i>
+                {% if days_left > 0 %}Còn {{ days_left }} ngày{% elif days_left == 0 %}Đến hạn hôm nay{% else %}Trễ {{ days_left|cut:"-" }} ngày{% endif %}
+            </p>
+            {% endif %}
+        </section>
+
+        <section class="card card--static pd-card" aria-labelledby="createdTitle">
+            <h2 class="pd-card__title" id="createdTitle"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i> Ngày tạo dự án</h2>
+            <p class="pd-card__value">{{ project.created_at|date:"d/m/Y" }}</p>
+            <p class="pd-muted">Lúc {{ project.created_at|date:"H:i" }}</p>
+        </section>
+
+        <section class="card card--static pd-card" aria-labelledby="ownerTitle">
+            <h2 class="pd-card__title" id="ownerTitle"><i class="fa-regular fa-user" aria-hidden="true"></i> Chủ dự án</h2>
+            <div class="pd-person">
+                <span class="pd-avatar pd-avatar--a" aria-hidden="true">{{ project.project_owner.username|first|upper }}</span>
+                <div class="pd-person__info">
+                    <span class="pd-person__name">{{ project.project_owner.get_full_name|default:project.project_owner.username }}</span>
+                    {% if project.project_owner.email %}<span class="pd-person__email">{{ project.project_owner.email }}</span>{% endif %}
+                </div>
+            </div>
+        </section>
+
+        {# Cả thẻ là một nút: bấm để mở pop-up danh sách thành viên #}
+        <button type="button" class="card pd-card pd-card--button" data-open="membersDialog" aria-haspopup="dialog">
+            <span class="pd-card__title"><i class="fa-solid fa-user-group" aria-hidden="true"></i> Thành viên dự án</span>
+            <span class="pd-avatar-stack">
+                {% for member in members|slice:":4" %}
+                <span class="pd-avatar pd-avatar--{% cycle 'a' 'b' 'c' %}" title="{{ member.user.username }}">{{ member.user.username|first|upper }}</span>
+                {% endfor %}
+                {% if member_count > 4 %}
+                <span class="pd-avatar pd-avatar--more">+{{ member_count|add:"-4" }}</span>
+                {% endif %}
+            </span>
+            <span class="pd-muted">{{ member_count }} người · Xem tất cả <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+        </button>
+    </div>
+
+    {# ---------- Danh sách tác vụ: mỗi tác vụ là một thẻ nhỏ (component) ---------- #}
+    <section class="card card--static pd-card pd-tasks" aria-labelledby="tasksTitle">
+        <div class="pd-tasks__head">
+            <h2 class="pd-card__title" id="tasksTitle"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Danh sách tác vụ</h2>
+            <span class="pd-count">{{ task_count }}</span>
+        </div>
+
+        {% if tasks %}
+        <ul class="pd-task-grid">
+            {% for task in tasks %}
+            <li>{% include 'components/task_card.html' with task=task %}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="pd-empty">
+            <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
+            <p>Dự án chưa có tác vụ nào.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+{# ================= POP-UP: THÀNH VIÊN ================= #}
+<dialog class="pd-modal" id="membersDialog" aria-labelledby="membersTitle">
+    <div class="pd-modal__box">
+        <div class="pd-modal__head">
+            <h2 class="pd-modal__title" id="membersTitle">Thành viên dự án <span class="pd-count">{{ member_count }}</span></h2>
+            <button type="button" class="pd-icon-btn" data-close aria-label="Đóng"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+
+        {% if project.project_owner_id == request.user.pk %}
+        <form method="post" action="{% url 'project_add_member' project.pk %}" class="pd-add-member">
+            {% csrf_token %}
+            <label for="memberEmail" class="pd-sr-only">Email người dùng</label>
+            <input type="email" id="memberEmail" name="email" class="pd-input" placeholder="Nhập email của user" required>
+            <button type="submit" class="pd-btn pd-btn--primary">
+                <i class="fa-solid fa-user-plus" aria-hidden="true"></i><span>Thêm thành viên</span>
+            </button>
+        </form>
+        {% endif %}
+
+        <ul class="pd-member-list">
+            {% for member in members %}
+            <li class="pd-member">
+                <span class="pd-avatar pd-avatar--lg pd-avatar--{% cycle 'a' 'b' 'c' %}" aria-hidden="true">{{ member.user.username|first|upper }}</span>
+                <div class="pd-person__info">
+                    <span class="pd-person__name">{{ member.user.username }}</span>
+                    <span class="pd-person__email">{{ member.user.email|default:"Chưa có email" }}</span>
+                </div>
+                {% if member.user_id == project.project_owner_id %}
+                <span class="pd-tag">Chủ dự án</span>
+                {% elif project.project_owner_id == request.user.pk %}
+                <form method="post" action="{% url 'project_remove_member' project.pk member.user.username %}"
+                      data-confirm="Xóa {{ member.user.username }} khỏi dự án?">
+                    {% csrf_token %}
+                    <button type="submit" class="pd-icon-btn pd-icon-btn--danger" aria-label="Xóa {{ member.user.username }} khỏi dự án" title="Xóa thành viên">
+                        <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                    </button>
+                </form>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</dialog>
+
+{# ================= POP-UP: XÁC NHẬN XÓA DỰ ÁN ================= #}
+{% if project.project_owner_id == request.user.pk %}
+<dialog class="pd-modal pd-modal--sm" id="deleteDialog" aria-labelledby="deleteTitle">
+    <div class="pd-modal__box">
+        <div class="pd-modal__head">
+            <h2 class="pd-modal__title" id="deleteTitle">Xóa dự án này?</h2>
+            <button type="button" class="pd-icon-btn" data-close aria-label="Đóng"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <p class="pd-modal__text">Dự án <strong>{{ project.title }}</strong> cùng toàn bộ tác vụ bên trong sẽ bị xóa vĩnh viễn và không thể khôi phục.</p>
+        <form method="post" action="{% url 'project_delete' project.pk %}" class="pd-modal__actions">
+            {% csrf_token %}
+            <button type="button" class="pd-btn pd-btn--ghost" data-close>Hủy</button>
+            <button type="submit" class="pd-btn pd-btn--danger-solid">
+                <i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Xóa dự án</span>
+            </button>
+        </form>
+    </div>
+</dialog>
+{% endif %}
+
+<script>
+(function () {
+    // Mở / đóng pop-up
+    document.querySelectorAll('[data-open]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var dlg = document.getElementById(btn.dataset.open);
+            if (dlg && dlg.showModal) dlg.showModal();
+        });
+    });
+    document.querySelectorAll('dialog.pd-modal').forEach(function (dlg) {
+        // Bấm ra ngoài hộp (vào lớp nền mờ) thì đóng
+        dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+        dlg.querySelectorAll('[data-close]').forEach(function (b) {
+            b.addEventListener('click', function () { dlg.close(); });
+        });
+    });
+    // Đổi trạng thái: gửi form ngay khi chọn
+    document.querySelectorAll('select[data-autosubmit]').forEach(function (sel) {
+        sel.addEventListener('change', function () { sel.form.submit(); });
+    });
+    // Hỏi lại trước khi xóa thành viên
+    document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+        f.addEventListener('submit', function (e) {
+            if (!window.confirm(f.dataset.confirm)) e.preventDefault();
+        });
+    });
+})();
+</script>
+{% endwith %}
+{% endwith %}
+{% endblock %}

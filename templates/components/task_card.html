@@ -1,0 +1,30 @@
+{% comment %}
+    components/task_card.html — Thẻ tác vụ (quickTask)
+    Cách dùng: {% include 'components/task_card.html' with task=task %}
+    Biến cần có: task (đối tượng Task). CSS nằm ở phần "THẺ TÁC VỤ" trong static/css/project_detail.css.
+    Màu trạng thái / độ ưu tiên được gán qua data-status và data-priority (xem CSS).
+{% endcomment %}
+<article class="task-card{% if task.is_overdue %} is-overdue{% endif %}"
+         data-status="{{ task.status|slugify }}" data-priority="{{ task.priority }}">
+    <div class="task-card__top">
+        <span class="task-card__priority">
+            <i class="fa-solid fa-flag" aria-hidden="true"></i>
+            {% if task.priority == 'high' %}Cao{% elif task.priority == 'low' %}Thấp{% else %}Trung bình{% endif %}
+        </span>
+        <span class="status-badge">
+            {% if task.status == 'pending' %}Chờ xử lý{% elif task.status == 'in progress' %}Đang làm{% elif task.status == 'completed' %}Hoàn thành{% else %}Đã hủy{% endif %}
+        </span>
+    </div>
+
+    <h3 class="task-card__title">{{ task.title }}</h3>
+
+    {% if task.description %}
+    <p class="task-card__desc">{{ task.description }}</p>
+    {% endif %}
+
+    <div class="task-card__footer">
+        <i class="fa-regular fa-clock task-card__icon" aria-hidden="true"></i>
+        <span class="task-card__due">{{ task.due_date|date:"d/m/Y H:i" }}</span>
+        {% if task.is_overdue %}<span class="task-card__overdue">Quá hạn</span>{% endif %}
+    </div>
+</article>
