@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 
 from .models import Project, ProjectMember
-from .forms import ProjectForm
+from .forms import ProjectForm, ProjectStatusForm, ProjectAddMemberForm
 
 import logging
 
@@ -43,8 +43,15 @@ def get_project(request, pk):
         pk=pk, member=request.user # Only member or owner can see project
     )
     usernames = project.member.values_list('username', flat=True) # list of member's username
+    
+    status_form = ProjectStatusForm(instance=project)
+    member_form = ProjectAddMemberForm(project=project)
+    
     return render(request, 'project_detail.html', {
-        'project': project, 'usernames': usernames
+        'project': project, 
+        'usernames': usernames,
+        'status_form': status_form,
+        'member_form': member_form
     })
     
 # Project get list views
@@ -123,3 +130,76 @@ def delete_project(request, pk):
     
     messages.success(request, 'Xóa dự án thành công.')
     return redirect('home')
+
+# Project change status views
+@login_required
+@require_POST
+def change_project_status(request, pk):
+    project = get_object_or_404(
+        Project, pk=pk, project_owner=request.user
+    )
+    form = ProjectStatusForm(request.POST, instance=project)
+    
+    if form.is_valid():
+        try:
+            form.save()
+            messages.success(request, 'Thay đổi trạng thái thành công.')
+        
+        except DatabaseError:
+            logger.exception('Lỗi khi thay đổi status project %s.', pk)
+            messages.error(request, 'Thay đổi trạng thái thất bại vui lòng thử lại.')
+            
+    else:
+        messages.error(request, 'Trạng thái không hợp lệ.')
+        
+    return redirect('project_detail', pk=pk)
+
+# Project add member views
+@login_required
+@require_POST
+def add_project_member(request, pk):
+    project = get_object_or_404(
+        Project, pk=pk, project_owner=request.user
+    )
+    form = ProjectAddMemberForm(request.POST, project=project)
+    
+    if form.is_valid():
+        try:
+            form.save()
+            messages.success(request, 'Đã thêm thành viên thành công.')
+            
+        except DatabaseError:
+            logger.exception('Lỗi khi thêm thành viên ở project %s.', pk)
+            messages.error(request, 'Thêm thành viên thất bại, vui lòng thử lại.')
+            
+    else:
+        messages.error(request, form.errors['email'][0])
+        
+    return redirect('project_detail', pk=pk)     
+
+# Project remove member views
+@login_required
+@require_POST
+def remove_project_member(request, pk, username):
+    project = get_object_or_404(
+        Project, pk=pk, project_owner=request.user
+    )       
+    member = get_object_or_404(
+        ProjectMember, user__username=username, project=project
+    )
+    
+    # Owner can't remove themselves from the member list
+    if member.user_id == project.project_owner_id:
+        messages.error(request, 'Owner không thể tự xóa chính mình.')
+        return redirect('project_detail', pk=pk)
+    
+    try:    
+        member.delete()
+        messages.success(request, f'Xóa thành viên {username} thành công.')
+        
+    except DatabaseError:
+        logger.exception('Lỗi khi xóa member ở project %s.', pk)
+        messages.error(request, 'Xóa thành viên thất bại.')
+    
+    return redirect('project_detail', pk=pk)
+        
