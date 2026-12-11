@@ -1,0 +1,32 @@
+<div class="field{% if errors %} has-error{% endif %}">
+    <label for="id_{{ name }}" class="field__label">{{ label }}</label>
+
+    <div class="field__control">
+        <i class="{{ icon }} field__icon" aria-hidden="true"></i>
+        <input
+            type="{{ type|default:'text' }}"
+            name="{{ name }}"
+            id="id_{{ name }}"
+            class="field__input{% if type == 'password' %} field__input--has-action{% endif %}"
+            placeholder="{{ placeholder }}"
+            value="{{ value|default_if_none:'' }}"
+            {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+            {% if autofocus %}autofocus{% endif %}
+            {% if errors %}aria-invalid="true" aria-describedby="errors_{{ name }}"{% endif %}
+            required>
+
+        {% if type == 'password' %}
+        <button type="button" class="field__toggle" data-toggle-password aria-label="Hiện mật khẩu">
+            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+        </button>
+        {% endif %}
+    </div>
+
+    {% if errors %}
+    <ul class="field__errors" id="errors_{{ name }}">
+        {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if hint %}<p class="field__hint">{{ hint }}</p>{% endif %}
+</div>

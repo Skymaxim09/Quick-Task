@@ -27,7 +27,7 @@ class ProjectAddMemberForm(forms.ModelForm):
         fields = []
     
     # Overwrite ModelForm's init because this form has 2 instance
-    def __init__(self, project, *args, **kwargs):
+    def __init__(self, *args, project=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.instance.project = project
     
@@ -36,7 +36,7 @@ class ProjectAddMemberForm(forms.ModelForm):
         
         email = self.cleaned_data['email'] # Clean data: email
         project = self.instance.project
-        user = User.objects.get(email__iexact=email)
+        user = User.objects.filter(email__iexact=email).first()
         
         # Raise errors
         if user is None:

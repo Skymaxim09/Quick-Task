@@ -39,8 +39,9 @@ def create_project(request):
 @login_required
 def get_project(request, pk):
     project = get_object_or_404(
-        Project.objects.select_related('project_owner'),
-        pk=pk, member=request.user # Only member or owner can see project
+        Project.objects.select_related('project_owner').filter(
+            Q(project_owner=request.user) | Q(member=request.user) # Only member or owner can see project
+        ), pk=pk
     )
     usernames = project.member.values_list('username', flat=True) # list of member's username
     return render(request, 'project/project_detail.html', {
@@ -164,7 +165,7 @@ def delete_project(request, pk):
         messages.error(request, 'Xóa dự án thất bại.')
         return redirect('project_detail', pk=pk)
     
-    messages.success('Xóa dự án thành công.')
+    messages.success(request, 'Xóa dự án thành công.')
     return redirect('project_list')
 
 # Project change status views

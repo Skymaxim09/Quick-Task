@@ -1,0 +1,33 @@
+{% extends 'components/auth_layout.html' %}
+
+{% block title %}Đăng ký – quickTask{% endblock %}
+{% block heading %}Đăng ký{% endblock %}
+{% block subtitle %}Tạo tài khoản miễn phí để bắt đầu quản lí dự án.{% endblock %}
+
+{% block content %}
+<form method="post" class="auth-form">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert--error" role="alert">
+        <i class="fa-solid fa-circle-exclamation alert__icon" aria-hidden="true"></i>
+        <span>{% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %} {% endif %}{% endfor %}</span>
+    </div>
+    {% endif %}
+
+    {% include 'components/auth_field.html' with name=form.email.html_name type='email' label='Địa chỉ email' icon='fa-regular fa-envelope' placeholder='ten@example.com' value=form.email.value errors=form.email.errors autocomplete='email' autofocus=True %}
+
+    {% include 'components/auth_field.html' with name=form.username.html_name type='text' label='Tên người dùng (Username)' icon='fa-regular fa-user' placeholder='Tên hiển thị của bạn' value=form.username.value errors=form.username.errors autocomplete='username' %}
+
+    {% include 'components/auth_field.html' with name=form.password1.html_name type='password' label='Mật khẩu' icon='fa-solid fa-lock' placeholder='Tạo mật khẩu' errors=form.password1.errors autocomplete='new-password' hint='Nên dùng ít nhất 8 ký tự, kết hợp chữ và số.' %}
+
+    {% include 'components/auth_field.html' with name=form.password2.html_name type='password' label='Nhập lại mật khẩu' icon='fa-solid fa-lock' placeholder='Nhập lại mật khẩu' errors=form.password2.errors autocomplete='new-password' %}
+
+    <button type="submit" class="btn-primary">Tạo tài khoản</button>
+</form>
+
+<p class="auth-switch">
+    Đã có tài khoản?
+    <a href="{% url 'login' %}" class="auth-link">Đăng nhập</a>
+</p>
+{% endblock %}
