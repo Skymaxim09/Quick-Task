@@ -10,7 +10,7 @@
     nên trang không bị crash khi các trang tương ứng chưa được tạo.
 {% endcomment %}
 {% url 'home' as home_url %}
-{% url 'my_tasks' as my_tasks_url %}
+{% url 'tasks' as my_tasks_url %}
 {% url 'project_list' as project_list_url %}
 {% url 'login' as login_url %}
 {% url 'logout' as logout_url %}
@@ -36,8 +36,8 @@
         <a href="{{ home_url }}"
            class="nav-item{% if current == 'home' %} is-active{% endif %}"
            title="Trang chủ"{% if current == 'home' %} aria-current="page"{% endif %}>
-            <i class="fa-solid fa-house nav-icon" aria-hidden="true"></i>
-            <span class="nav-label">Trang chủ</span>
+            <i class="fa-solid fa-tachograph-digital" aria-hidden="true"></i>
+            <span class="nav-label">Dashboard</span>
         </a>
 
         <a href="{{ my_tasks_url|default:'#' }}"
@@ -80,7 +80,7 @@
                     title="{{ user.get_full_name|default:user.username }}">
                 <span class="user-trigger__avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
                 <span class="user-trigger__meta">
-                    <span class="user-trigger__name">{{ user.get_full_name|default:user.username }}</span>
+                    <span class="user-trigger__name">{{ user.username }}</span>
                     <i class="fa-solid fa-chevron-up user-trigger__chevron" aria-hidden="true"></i>
                 </span>
             </button>
