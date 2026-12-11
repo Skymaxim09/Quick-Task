@@ -1,15 +1,4 @@
-{% comment %}
-    components/sidebar.html — Thanh điều hướng bên trái (quickTask)
-    Được include trong base.html bằng thẻ include.
-    Yêu cầu: context processor 'django.template.context_processors.request'
-    đã bật trong settings.TEMPLATES (mặc định của Django).
-{% endcomment %}
-
-{% comment %}
-    Cú pháp "url ... as biến" không báo lỗi nếu tên URL chưa tồn tại (biến sẽ rỗng),
-    nên trang không bị crash khi các trang tương ứng chưa được tạo.
-{% endcomment %}
-{% url 'home' as home_url %}
+{% url 'home' as home_url %} 
 {% url 'tasks' as my_tasks_url %}
 {% url 'project_list' as project_list_url %}
 {% url 'login' as login_url %}

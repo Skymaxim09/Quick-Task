@@ -1,5 +1,3 @@
-/* KIẾN NGHỊ: auth.css - dòng 1 đến hết file - file CSS thuần (không cần build Tailwind), chỉ được nạp trực tiếp bởi components/auth_layout.html (không @import vào base.css vì 2 trang auth không dùng base.html). Màu lấy từ var(--color-*) của output.css, kèm giá trị dự phòng đúng mã trong color palette. */
-
 @import 'output.css';
 
 /* ---------- Nền trang + khung căn giữa ---------- */

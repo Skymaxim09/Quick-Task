@@ -37,7 +37,7 @@
 
     <script>
     (function () {
-        // Nút ẩn/hiện mật khẩu (dùng chung cho mọi ô mật khẩu có data-toggle-password)
+        // hide/show password toggle button (for auth templates)
         document.addEventListener('click', function (e) {
             var btn = e.target.closest('[data-toggle-password]');
             if (!btn) return;
