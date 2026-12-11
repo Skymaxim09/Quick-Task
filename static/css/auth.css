@@ -1,0 +1,340 @@
+/* KIẾN NGHỊ: auth.css - dòng 1 đến hết file - file CSS thuần (không cần build Tailwind), chỉ được nạp trực tiếp bởi components/auth_layout.html (không @import vào base.css vì 2 trang auth không dùng base.html). Màu lấy từ var(--color-*) của output.css, kèm giá trị dự phòng đúng mã trong color palette. */
+
+@import 'output.css';
+
+/* ---------- Nền trang + khung căn giữa ---------- */
+.auth-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--color-page, #F8FAFC);
+  background-image: radial-gradient(60rem 28rem at 50% -8rem, var(--color-primary-100, #DBEAFE), transparent 70%);
+  background-repeat: no-repeat;
+  color: var(--color-text, #0F172A);
+}
+
+/* min-height (không phải height): khi thu phóng, nội dung dài hơn màn hình sẽ cuộn thay vì bị cắt */
+.auth-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2rem 1rem;
+}
+
+/* ---------- Logo (giống sidebar) ---------- */
+.auth-brand {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--color-text, #0F172A);
+}
+
+.auth-brand span {
+  color: var(--color-primary-600, #2563EB);
+}
+
+/* ---------- Thẻ chứa form ---------- */
+.auth-card {
+  width: 100%;
+  max-width: 26rem;
+  min-width: 0;
+  padding: 2rem;
+  background-color: var(--color-surface, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 1.5rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 32px rgb(37 99 235 / 0.08);
+}
+
+.auth-card__header {
+  margin-bottom: 1.5rem;
+}
+
+.auth-card__title {
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--color-text, #0F172A);
+}
+
+.auth-card__subtitle {
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-text-muted, #475569);
+}
+
+.auth-card__subtitle:empty {
+  display: none;
+}
+
+/* ---------- Form ---------- */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.field__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text, #0F172A);
+}
+
+.field__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field__icon {
+  position: absolute;
+  left: 1rem;
+  width: 1rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--color-text-placeholder, #94A3B8);
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+.field__input {
+  width: 100%;
+  min-width: 0;
+  height: 3rem;
+  padding: 0 1rem 0 2.75rem;
+  background-color: var(--color-surface, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--color-text, #0F172A);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field__input::placeholder {
+  color: var(--color-text-placeholder, #94A3B8);
+}
+
+.field__input--has-action {
+  padding-right: 3rem; /* chừa chỗ cho nút ẩn/hiện mật khẩu */
+}
+
+.field__input:hover {
+  border-color: var(--color-primary-300, #93C5FD);
+}
+
+.field__input:focus {
+  outline: none;
+  border-color: var(--color-primary-500, #3B82F6);
+  box-shadow: 0 0 0 4px rgb(59 130 246 / 0.15);
+}
+
+.field__control:focus-within .field__icon {
+  color: var(--color-primary-600, #2563EB);
+}
+
+/* Nút ẩn/hiện mật khẩu */
+.field__toggle {
+  position: absolute;
+  right: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  color: var(--color-text-placeholder, #94A3B8);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.field__toggle:hover {
+  background-color: var(--color-primary-50, #EFF6FF);
+  color: var(--color-primary-600, #2563EB);
+}
+
+/* Gợi ý + lỗi của từng ô */
+.field__hint {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-text-muted, #475569);
+}
+
+.field__errors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-status-overdue, #EF4444);
+}
+
+.field.has-error .field__input {
+  border-color: var(--color-status-overdue, #EF4444);
+}
+
+.field.has-error .field__input:focus {
+  box-shadow: 0 0 0 4px rgb(239 68 68 / 0.15);
+}
+
+.field.has-error .field__icon {
+  color: var(--color-status-overdue, #EF4444);
+}
+
+/* ---------- Nút chính ---------- */
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 3rem;
+  margin-top: 0.25rem;
+  border-radius: 0.875rem;
+  background-color: var(--color-primary-600, #2563EB);
+  color: #FFFFFF;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgb(37 99 235 / 0.25);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-700, #1D4ED8);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgb(37 99 235 / 0.3);
+}
+
+.btn-primary:active {
+  background-color: var(--color-primary-900, #1E3A8A);
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgb(37 99 235 / 0.25);
+  transition-duration: 0.08s;
+}
+
+/* ---------- Link chuyển trang ---------- */
+.auth-switch {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border, #E2E8F0);
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted, #475569);
+}
+
+.auth-link {
+  font-weight: 600;
+  color: var(--color-primary-600, #2563EB);
+  transition: color 0.2s ease;
+}
+
+.auth-link:hover {
+  color: var(--color-primary-700, #1D4ED8);
+  text-decoration: underline;
+}
+
+/* ---------- Thông báo (messages) ---------- */
+.auth-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.125rem;
+}
+
+.alert {
+  --alert-color: var(--color-primary-600, #2563EB);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(37 99 235 / 0.25);
+  border-radius: 0.75rem;
+  background-color: rgb(37 99 235 / 0.08);
+  color: var(--alert-color);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.alert__icon {
+  flex: none;
+  margin-top: 0.1875rem;
+}
+
+.alert--error {
+  --alert-color: var(--color-status-overdue, #EF4444);
+  border-color: rgb(239 68 68 / 0.25);
+  background-color: rgb(239 68 68 / 0.08);
+}
+
+.alert--warning {
+  --alert-color: var(--color-status-doing, #F59E0B);
+  border-color: rgb(245 158 11 / 0.3);
+  background-color: rgb(245 158 11 / 0.1);
+}
+
+.alert--success {
+  --alert-color: var(--color-status-finished, #22C55E);
+  border-color: rgb(34 197 94 / 0.3);
+  background-color: rgb(34 197 94 / 0.1);
+}
+
+/* Trình duyệt hỗ trợ color-mix: chữ đậm hơn để dễ đọc trên nền nhạt */
+@supports (color: color-mix(in srgb, red 50%, black)) {
+  .alert {
+    color: color-mix(in srgb, var(--alert-color) 65%, #000000);
+  }
+}
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 479.98px) {
+  .auth-shell {
+    padding: 1.5rem 0.75rem;
+    gap: 1.25rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem 1.25rem;
+    border-radius: 1.25rem;
+  }
+
+  .auth-card__title {
+    font-size: 1.5rem;
+  }
+}
+
+/* ---------- Truy cập bàn phím & giảm chuyển động ---------- */
+.auth-link:focus-visible,
+.auth-brand:focus-visible,
+.btn-primary:focus-visible,
+.field__toggle:focus-visible {
+  outline: 2px solid var(--color-primary-500, #3B82F6);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .field__input,
+  .field__icon,
+  .field__toggle,
+  .auth-link {
+    transition-duration: 0.01ms !important;
+  }
+
+  .btn-primary:hover,
+  .btn-primary:active {
+    transform: none;
+  }
+}

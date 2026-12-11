@@ -20,7 +20,7 @@ def login_view(request):
         
         messages.error(request, 'Sai email hoặc mật khẩu đăng nhập')
     
-    return render(request, 'auth/login.html')
+    return render(request, 'auth/login.html', {'email': request.POST.get('email', '')}) #keep email when password is wrong in login form
    
 @require_POST
 def logout_view(request):
