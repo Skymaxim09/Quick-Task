@@ -10,4 +10,6 @@ urlpatterns = [
     path('project/<int:pk>/change/status', views.change_project_status, name='project_change_status'),
     path('project/<int:pk>/add/member', views.add_project_member, name='project_add_member'),
     path('project/<int:pk>/remove/<str:username>', views.remove_project_member, name='project_remove_member'),
+
+    #Tasks URLs below (task/...)
 ]

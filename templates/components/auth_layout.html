@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}quickTask{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body class="auth-page">
+    {% url 'home' as home_url %}
+    <main class="auth-shell">
+        <a href="{{ home_url|default:'#' }}" class="auth-brand" aria-label="quickTask – Trang chủ">quick<span>Task</span></a>
+
+        <section class="auth-card">
+            <header class="auth-card__header">
+                <h1 class="auth-card__title">{% block heading %}{% endblock %}</h1>
+                <p class="auth-card__subtitle">{% block subtitle %}{% endblock %}</p>
+            </header>
+
+            {# Thông báo từ django.contrib.messages (vd: "Sai email hoặc mật khẩu đăng nhập") #}
+            {% if messages %}
+            <div class="auth-alerts">
+                {% for message in messages %}
+                <div class="alert alert--{{ message.level_tag|default:'info' }}" role="alert">
+                    <i class="fa-solid fa-circle-exclamation alert__icon" aria-hidden="true"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+
+    <script>
+    (function () {
+        // hide/show password toggle button (for auth templates)
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-toggle-password]');
+            if (!btn) return;
+            var input = btn.parentElement.querySelector('input');
+            if (!input) return;
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+            var icon = btn.querySelector('i');
+            if (icon) icon.className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+        });
+    })();
+    </script>
+</body>
+</html>

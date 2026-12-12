@@ -1,5 +1,7 @@
 @import "sidebar.css";
+@import "auth.css";
 @import "project_list.css";
+@import "project_detail.css";
 
 
 /* =====================================================================

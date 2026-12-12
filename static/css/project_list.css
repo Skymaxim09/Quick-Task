@@ -1,5 +1,3 @@
-/* project_list.css — giao diện riêng của trang "Dự án của tôi" (templates/project/project_list.html). CSS thuần, dùng var(--color-*) từ output.css kèm fallback nên không cần build lại Tailwind. Màu trạng thái (.status--*) và thẻ dự án nằm trong base.css. */
-
 /* ---------- Khung trang ---------- */
 /* Nới khung nội dung của base.html (max-w-3xl = 48rem) để đủ chỗ cho lưới 3 cột */
 .app-main > div:has(> .project-page) {

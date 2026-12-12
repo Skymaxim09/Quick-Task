@@ -1,8 +1,10 @@
 from django.shortcuts import render
 from django.shortcuts import redirect
+from django.contrib.auth.decorators import login_required
 
-# Create your views here.
-def home_redirect(request):
+def home_redirect(request): #change this to the landing page
     return redirect('home')
-def test_config(request):
-    return render(request, 'test-config.html')
+
+@login_required
+def home(request):
+    return render(request, 'core/home.html')

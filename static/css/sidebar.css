@@ -1,5 +1,3 @@
-/* KIẾN NGHỊ: sidebar.css - dòng 1 đến hết file - file CSS thuần (không cần build Tailwind). Mọi màu dùng var(--color-*) lấy từ :root của output.css, kèm giá trị dự phòng (fallback) đúng mã trong color palette nên vẫn hiển thị đúng nếu chưa chèn palette vào output.css. */
-
 /* ---------- Kích thước ---------- */
 :root {
   --sidebar-width: 16rem;

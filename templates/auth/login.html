@@ -1,0 +1,22 @@
+{% extends 'components/auth_layout.html' %}
+
+{% block title %}Đăng nhập – quickTask{% endblock %}
+{% block heading %}Đăng nhập{% endblock %}
+{% block subtitle %}Chào mừng bạn quay lại! Đăng nhập để quản lí dự án của bạn.{% endblock %}
+
+{% block content %}
+<form method="post" class="auth-form">
+    {% csrf_token %}
+
+    {% include 'components/auth_field.html' with name='email' type='email' label='Địa chỉ email' icon='fa-regular fa-envelope' placeholder='ten@example.com' value=email autocomplete='email' autofocus=True %}
+
+    {% include 'components/auth_field.html' with name='password' type='password' label='Mật khẩu' icon='fa-solid fa-lock' placeholder='Nhập mật khẩu' autocomplete='current-password' %}
+
+    <button type="submit" class="btn-primary">Đăng nhập</button>
+</form>
+
+<p class="auth-switch">
+    Chưa có tài khoản?
+    <a href="{% url 'signup' %}" class="auth-link">Đăng ký ngay</a>
+</p>
+{% endblock %}
