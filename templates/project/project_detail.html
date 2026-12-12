@@ -42,11 +42,10 @@
                 {% csrf_token %}
                 <label class="pd-status-select status--{{ project.status }}">
                     <select name="status" data-autosubmit aria-label="Trạng thái dự án">
-                        <option value="todo" {% if project.status=='todo' %} selected{% endif %}>Cần làm</option>
-                        <option value="doing" {% if project.status=='doing' %} selected{% endif %}>Đang làm</option>
-                        <option value="finished" {% if project.status=='finished' %} selected{% endif %}>Hoàn thành
-                        </option>
-                        <option value="closed" {% if project.status=='closed' %} selected{% endif %}>Đã đóng</option>
+                        <option value="todo" {% if project.status == 'todo' %} selected {% endif %}>Cần làm</option>
+                        <option value="doing" {% if project.status == 'doing' %} selected {% endif %}>Đang làm</option>
+                        <option value="finished" {% if project.status == 'finished' %} selected {% endif %}>Hoàn thành</option>
+                        <option value="closed" {% if project.status == 'closed' %} selected {% endif %}>Đã đóng</option>
                     </select>
                     <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </label>
@@ -114,6 +113,16 @@
             </h2>
             <p class="pd-card__value">{{ project.created_at|date:"d/m/Y" }}</p>
             <p class="pd-muted">Lúc {{ project.created_at|date:"H:i" }}</p>
+        </section>
+
+        {# Ngày cập nhật dự án #}
+        <section class="card card--static pd-card" aria-labelledby="updatedTitle">
+            <h2 class="pd-card__title" id="updatedTitle">
+                <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
+                Ngày cập nhật
+            </h2>
+            <p class="pd-card__value">{{ project.updated_at|date:"d/m/Y" }}</p>
+            <p class="pd-muted">{{ project.updated_at|date:"H:i" }}</p>
         </section>
 
         {# Chủ dự án #}
