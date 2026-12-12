@@ -125,7 +125,8 @@ def update_project(request, pk):
                     return render(request, 'project/project_update.html', {'form': form})
                 
                 if form.has_changed():
-                    project.save(update_fields=form.changed_data) # Only update fields that have changed
+                    # Only update fields that have changed
+                    project.save(update_fields=[*form.changed_data, 'updated_at'])
                     messages.success(request, 'Chỉnh sửa dự án thành công.')
                 return redirect('project_detail', pk=pk)
             
