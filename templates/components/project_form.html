@@ -1,0 +1,116 @@
+<div class="project-form-page">
+    {# --- Nút quay lại --- #}
+    <a href="{{ back_url }}" class="pf-back">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        <span>{{ back_label }}</span>
+    </a>
+
+    {# --- Tiêu đề form --- #}
+    <header class="pf-header">
+        <h1 class="pf-title">{{ page_title }}</h1>
+        {% if page_subtitle %}
+        <p class="pf-subtitle">{{ page_subtitle }}</p>
+        {% endif %}
+    </header>
+
+    {# --- Thông báo --- #}
+    {% if messages %}
+    <div class="pd-alerts">
+        {% for message in messages %}
+        <div class="pd-alert pd-alert--{{ message.tags }}" role="alert">
+            <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}" aria-hidden="true"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# --- Form --- #}
+    <section class="card card--static pf-card">
+        <form method="post" class="pf-form" novalidate>
+            {% csrf_token %}
+
+            {# --- Thông báo lỗi --- #}
+            {% if form.non_field_errors %}
+            <div class="pd-alerts">
+                {% for error in form.non_field_errors %}
+                <div class="pd-alert pd-alert--error" role="alert">
+                    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {# --- Field title --- #}
+            <div class="pf-field{% if form.title.errors %} has-error{% endif %}">
+                <label for="{{ form.title.id_for_label }}" class="pf-label">
+                    <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+                    <span>{{ form.title.label }}</span>
+                    <span class="pf-required" aria-hidden="true">*</span>
+                </label>
+                <div class="pf-control">
+                    {{ form.title }}
+                </div>
+                {% if form.title.errors %}
+                <ul class="pf-errors" role="alert">
+                    {% for error in form.title.errors %}
+                    <li><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>{{ error }}</span></li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            {# --- Field description --- #}
+            <div class="pf-field{% if form.description.errors %} has-error{% endif %}">
+                <label for="{{ form.description.id_for_label }}" class="pf-label">
+                    <i class="fa-solid fa-align-left" aria-hidden="true"></i>
+                    <span>{{ form.description.label }}</span>
+                </label>
+                <div class="pf-control">
+                    {{ form.description }}
+                </div>
+                <p class="pf-hint">Ghi chú mục tiêu, phạm vi hoặc thông tin cần nhớ cho cả nhóm (không bắt buộc).</p>
+                {% if form.description.errors %}
+                <ul class="pf-errors" role="alert">
+                    {% for error in form.description.errors %}
+                    <li><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>{{ error }}</span></li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            {# --- Field due_date --- #}
+            <div class="pf-field{% if form.due_date.errors %} has-error{% endif %}">
+                <label for="{{ form.due_date.id_for_label }}" class="pf-label">
+                    <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+                    <span>{{ form.due_date.label }}</span>
+                    <span class="pf-required" aria-hidden="true">*</span>
+                </label>
+                <div class="pf-control">
+                    {{ form.due_date }}
+                </div>
+                {% if form.due_date.errors %}
+                <ul class="pf-errors" role="alert">
+                    {% for error in form.due_date.errors %}
+                    <li><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>{{ error }}</span></li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <div class="pf-actions">
+                {# --- Nút quay lại --- #}
+                <a href="{{ back_url }}" class="pd-btn pd-btn--ghost">
+                    <span>Hủy</span>
+                </a>
+
+                {# --- Nút submit --- #}
+                <button type="submit" class="pd-btn pd-btn--primary">
+                    <i class="fa-solid {{ submit_icon }}" aria-hidden="true"></i>
+                    <span>{{ submit_label }}</span>
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
