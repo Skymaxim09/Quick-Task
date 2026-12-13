@@ -18,9 +18,4 @@ class Migration(migrations.Migration):
             model_name='task',
             name='is_overdue',
         ),
-        migrations.AlterField(
-            model_name='task',
-            name='updated_at',
-            field=models.DateField(auto_now=True, verbose_name='Ngày cập nhật'),
-        ),
     ]
