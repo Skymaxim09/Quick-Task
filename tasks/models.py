@@ -51,6 +51,8 @@ class Project(models.Model):
             and self.status not in self.CLOSED_STATUSES
         )
     
+    def __str__(self):
+        return f'{self.title} - {self.status}'
     # @property
     # def get_progress(self):
     #     pass
@@ -72,6 +74,9 @@ class ProjectMember(models.Model):
                 fields=['user', 'project'], name='unique_project_member'
             )
         ]
+        
+    def __str__(self):
+        return f'{self.user.email} - id project {self.project.id}'
         
 class TaskQuerySet(models.QuerySet):
     def overdue(self):
