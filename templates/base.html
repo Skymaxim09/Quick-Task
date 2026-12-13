@@ -29,5 +29,16 @@
             </div>
         </main>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[role="alert"]').forEach((alert) => {
+                window.setTimeout(() => {
+                    alert.style.opacity = '0'
+                    alert.style.display = 'none'
+                }, 4000);
+            });
+        });
+    </script>
 </body>
 </html>
