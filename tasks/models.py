@@ -1,6 +1,13 @@
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
 from auths.utils import get_deleted_user
+
+class ProjectQuerySet(models.QuerySet):
+    def overdue(self):
+        return self.filter(
+            due_date__lt=timezone.now()
+        ).exclude(status__in=self.model.CLOSED_STATUSES)
 
 class Project(models.Model):
     class StatusChoice(models.TextChoices):
@@ -8,6 +15,8 @@ class Project(models.Model):
         DOING = 'doing', 'Doing'
         FINISHED = 'finished', 'Finished'
         CLOSED = 'closed', 'Closed'
+        
+    CLOSED_STATUSES = [StatusChoice.FINISHED, StatusChoice.CLOSED]
         
     project_owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET(get_deleted_user), related_name='created_projects', verbose_name='Owner dự án'
@@ -33,13 +42,18 @@ class Project(models.Model):
     updated_at = models.DateTimeField(
         auto_now=True, verbose_name='Ngày cập nhật dự án'
     )
-    is_overdue = models.BooleanField(
-        editable=False, default=False, verbose_name='Quá hạn'
-    )
     
     @property
-    def get_progress(self):
-        pass
+    def is_overdue(self):
+        return (
+            self.due_date is not None
+            and self.due_date < timezone.now()
+            and self.status not in self.CLOSED_STATUSES
+        )
+    
+    # @property
+    # def get_progress(self):
+    #     pass
     
 class ProjectMember(models.Model):
     user = models.ForeignKey(
@@ -58,6 +72,12 @@ class ProjectMember(models.Model):
                 fields=['user', 'project'], name='unique_project_member'
             )
         ]
+        
+class TaskQuerySet(models.QuerySet):
+    def overdue(self):
+        return self.filter(
+            due_date__lt=timezone.now()
+        ).exclude(status__in=self.model.CLOSED_STATUSES)
 
 class Task(models.Model):
     class StatusChoice(models.TextChoices):
@@ -70,7 +90,9 @@ class Task(models.Model):
         LOW = 'low', 'Low'
         MEDIUM = 'medium', 'Medium'
         HIGH = 'high', 'High'
-
+        
+    CLOSED_STATUSES = [StatusChoice.COMPLETED, StatusChoice.CANCELLED]
+    
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET(get_deleted_user),
@@ -100,12 +122,19 @@ class Task(models.Model):
     created_at = models.DateTimeField(
         auto_now_add=True, verbose_name='Ngày tạo tác vụ'
     )
-    updated_at = models.DateTimeField(
+    updated_at = models.DateField(
         auto_now=True, verbose_name='Ngày cập nhật'
     )
-    is_overdue = models.BooleanField(
-        default=False, verbose_name='Quá hạn'
-    )
+    
+    objects = TaskQuerySet.as_manager()
+    
+    @property
+    def is_overdue(self):
+        return (
+            self.due_date is not None
+            and self.due_date < timezone.now()
+            and self.status not in self.CLOSED_STATUSES
+        )
     
     def __str__(self):
         return self.title
