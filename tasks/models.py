@@ -6,7 +6,7 @@ from auths.utils import get_deleted_user
 class ProjectQuerySet(models.QuerySet):
     def overdue(self):
         return self.filter(
-            due_date__lt=timezone.localtime()
+            due_date__lt=timezone.localdate()
         ).exclude(status__in=self.model.CLOSED_STATUSES)
 
 class Project(models.Model):
@@ -47,7 +47,7 @@ class Project(models.Model):
     def is_overdue(self):
         return (
             self.due_date is not None
-            and self.due_date < timezone.localtime()
+            and self.due_date < timezone.localdate()
             and self.status not in self.CLOSED_STATUSES
         )
     
@@ -76,7 +76,7 @@ class ProjectMember(models.Model):
 class TaskQuerySet(models.QuerySet):
     def overdue(self):
         return self.filter(
-            due_date__lt=timezone.localtime()
+            due_date__lt=timezone.localdate()
         ).exclude(status__in=self.model.CLOSED_STATUSES)
 
 class Task(models.Model):
@@ -116,7 +116,7 @@ class Task(models.Model):
     priority = models.CharField(
         max_length=20, choices=PriorityChoice.choices, default=PriorityChoice.MEDIUM, verbose_name='Độ ưu tiên'
     )
-    due_date = models.DateTimeField(
+    due_date = models.DateField(
         verbose_name='Ngày đến hạn'
     )
     created_at = models.DateTimeField(
@@ -132,7 +132,7 @@ class Task(models.Model):
     def is_overdue(self):
         return (
             self.due_date is not None
-            and self.due_date < timezone.localtime()
+            and self.due_date < timezone.localdate()
             and self.status not in self.CLOSED_STATUSES
         )
     
