@@ -1,5 +1,5 @@
-<article class="task-card{% if task.is_overdue %} is-overdue{% endif %}"
-         data-status="{{ task.status|slugify }}" data-priority="{{ task.priority }}">
+<a href="{% url 'task_detail' task.project_id task.pk %}" class="task-card{% if task.is_overdue %} is-overdue{% endif %}"
+   data-status="{{ task.status|slugify }}" data-priority="{{ task.priority }}">
     <div class="task-card__top">
         <span class="task-card__priority">
             <i class="fa-solid fa-flag" aria-hidden="true"></i>
@@ -21,4 +21,4 @@
         <span class="task-card__due">{{ task.due_date|date:"d/m/Y H:i" }}</span>
         {% if task.is_overdue %}<span class="task-card__overdue">Quá hạn</span>{% endif %}
     </div>
-</article>
+</a>

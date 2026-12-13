@@ -172,10 +172,15 @@
     {# ---------- Danh sách tác vụ: mỗi tác vụ là một thẻ nhỏ (component) ---------- #}
     <section class="card card--static pd-card pd-tasks" aria-labelledby="tasksTitle">
         <div class="pd-tasks__head">
-            <h2 class="pd-card__title" id="tasksTitle">
-                <i class="fa-solid fa-list-check" aria-hidden="true"></i> Danh sách tác vụ
-            </h2>
-            <span class="pd-count">{{ task_count }}</span>
+            <div class="pd-tasks__title-group">
+                <h2 class="pd-card__title" id="tasksTitle">
+                    <i class="fa-solid fa-list-check" aria-hidden="true"></i> Danh sách tác vụ
+                </h2>
+                <span class="pd-count">{{ task_count }}</span>
+            </div>
+            <a href="{% url 'task_create' project.pk %}" class="pd-btn pd-btn--primary">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i><span>Tạo tác vụ</span>
+            </a>
         </div>
 
         {% if tasks %}

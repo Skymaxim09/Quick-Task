@@ -45,7 +45,7 @@
             {# --- Field title --- #}
             <div class="pf-field{% if form.title.errors %} has-error{% endif %}">
                 <label for="{{ form.title.id_for_label }}" class="pf-label">
-                    <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+                    <i class="fa-solid {% firstof title_icon 'fa-folder-open' %}" aria-hidden="true"></i>
                     <span>{{ form.title.label }}</span>
                     <span class="pf-required" aria-hidden="true">*</span>
                 </label>
@@ -70,7 +70,7 @@
                 <div class="pf-control">
                     {{ form.description }}
                 </div>
-                <p class="pf-hint">Ghi chú mục tiêu, phạm vi hoặc thông tin cần nhớ cho cả nhóm (không bắt buộc).</p>
+                <p class="pf-hint">{% firstof description_hint 'Ghi chú mục tiêu, phạm vi hoặc thông tin cần nhớ cho cả nhóm (không bắt buộc).' %}</p>
                 {% if form.description.errors %}
                 <ul class="pf-errors" role="alert">
                     {% for error in form.description.errors %}

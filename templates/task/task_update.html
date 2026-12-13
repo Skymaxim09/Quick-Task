@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+
+{% block title %}Chỉnh sửa {{ form.instance.title }} · quickTask{% endblock %}
+
+{% block content %}
+{% url 'task_detail' project.pk form.instance.pk as detail_url %}
+{% include 'components/project_form.html' with back_url=detail_url back_label='Quay lại chi tiết tác vụ' page_title='Chỉnh sửa tác vụ' page_subtitle='Cập nhật tên, mô tả hoặc ngày đến hạn cho tác vụ.' submit_label='Lưu thay đổi' submit_icon='fa-check' title_icon='fa-list-check' description_hint='Mô tả chi tiết yêu cầu hoặc ghi chú cho tác vụ (không bắt buộc).' %}
+{% endblock %}
