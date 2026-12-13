@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+
+{% block title %}Tạo tác vụ mới · quickTask{% endblock %}
+
+{% block content %}
+{% url 'project_detail' request.resolver_match.kwargs.project_pk as project_url %}
+{% include 'components/project_form.html' with back_url=project_url back_label='Quay lại dự án' page_title='Tạo tác vụ mới' page_subtitle='Thêm công việc cần thực hiện và đặt hạn hoàn thành cho tác vụ.' submit_label='Tạo tác vụ' submit_icon='fa-plus' title_icon='fa-list-check' description_hint='Mô tả chi tiết yêu cầu hoặc ghi chú cho tác vụ (không bắt buộc).' %}
+{% endblock %}

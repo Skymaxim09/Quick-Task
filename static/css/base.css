@@ -13,6 +13,11 @@
 .status--finished { --status-color: var(--color-status-finished, #22C55E); }
 .status--closed   { --status-color: var(--color-status-closed, #8B5CF6); }
 
+/* Độ ưu tiên tác vụ (dùng chung cho select đổi ưu tiên ở task_detail) */
+.priority--low    { --status-color: var(--color-priority-low, #3B82F6); }
+.priority--medium { --status-color: var(--color-priority-medium, #F59E0B); }
+.priority--high   { --status-color: var(--color-priority-high, #EF4444); }
+
 /* =====================================================================
    2) THẺ — PHẦN CHUNG: khung + animation nổi lên / hạ xuống
    Dùng cho mọi thẻ: <a class="card ..."> hoặc <div class="card ...">

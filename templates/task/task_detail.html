@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }} · quickTask{% endblock %}
+{% block container_class %}page-wide{% endblock %}
+
+{% block content %}
+<div class="project-detail">
+    <a href="{% url 'project_detail' project.pk %}" class="pf-back">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        <span>Quay lại dự án {{ project.title }}</span>
+    </a>
+
+    {# ---------- Thông báo (messages framework) ---------- #}
+    {% if messages %}
+    <div class="pd-alerts">
+        {% for message in messages %}
+        <div class="pd-alert pd-alert--{{ message.tags }}" role="alert">
+            <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}" aria-hidden="true"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# ---------- Hàng 1: tên tác vụ + badge overdue + hành động ---------- #}
+    <header class="pd-header">
+        <div class="pd-header__title">
+            <h1 class="pd-title">{{ task.title }}</h1>
+            {% if task.is_overdue %}
+            <span class="pd-overdue"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Quá hạn</span>
+            {% endif %}
+        </div>
+
+        <div class="pd-actions">
+            {% if task.owner_id == request.user.pk %}
+            {# Đổi trạng thái #}
+            <form method="post" action="{% url 'task_change_status' project.pk task.pk %}" class="pd-status-form">
+                {% csrf_token %}
+                <label class="pd-status-select {% if task.status == 'pending' %}status--todo{% elif task.status == 'in progress' %}status--doing{% elif task.status == 'completed' %}status--finished{% else %}status--closed{% endif %}">
+                    <select name="status" data-autosubmit aria-label="Trạng thái tác vụ">
+                        <option value="pending"{% if task.status == 'pending' %} selected{% endif %}>Chờ xử lý</option>
+                        <option value="in progress"{% if task.status == 'in progress' %} selected{% endif %}>Đang làm</option>
+                        <option value="completed"{% if task.status == 'completed' %} selected{% endif %}>Hoàn thành</option>
+                        <option value="cancelled"{% if task.status == 'cancelled' %} selected{% endif %}>Đã hủy</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </label>
+                <noscript><button type="submit" class="pd-btn pd-btn--ghost">Lưu trạng thái</button></noscript>
+            </form>
+
+            {# Đổi độ ưu tiên #}
+            <form method="post" action="{% url 'task_change_priority' project.pk task.pk %}" class="pd-status-form">
+                {% csrf_token %}
+                <label class="pd-status-select priority--{{ task.priority }}">
+                    <select name="priority" data-autosubmit aria-label="Độ ưu tiên tác vụ">
+                        <option value="low"{% if task.priority == 'low' %} selected{% endif %}>Ưu tiên: Thấp</option>
+                        <option value="medium"{% if task.priority == 'medium' %} selected{% endif %}>Ưu tiên: Trung bình</option>
+                        <option value="high"{% if task.priority == 'high' %} selected{% endif %}>Ưu tiên: Cao</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </label>
+                <noscript><button type="submit" class="pd-btn pd-btn--ghost">Lưu ưu tiên</button></noscript>
+            </form>
+
+            <a href="{% url 'task_update' project.pk task.pk %}" class="pd-btn pd-btn--ghost">
+                <i class="fa-solid fa-pen" aria-hidden="true"></i><span>Chỉnh sửa</span>
+            </a>
+            <button type="button" class="pd-btn pd-btn--danger" data-open="deleteTaskDialog">
+                <i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Xóa tác vụ</span>
+            </button>
+            {% else %}
+            <span class="status-badge priority--{{ task.priority }}">
+                {% if task.priority == 'high' %}Ưu tiên: Cao{% elif task.priority == 'low' %}Ưu tiên: Thấp{% else %}Ưu tiên: Trung bình{% endif %}
+            </span>
+            <span class="status-badge {% if task.status == 'pending' %}status--todo{% elif task.status == 'in progress' %}status--doing{% elif task.status == 'completed' %}status--finished{% else %}status--closed{% endif %}">
+                {% if task.status == 'pending' %}Chờ xử lý{% elif task.status == 'in progress' %}Đang làm{% elif task.status == 'completed' %}Hoàn thành{% else %}Đã hủy{% endif %}
+            </span>
+            {% endif %}
+        </div>
+    </header>
+
+    <hr class="pd-divider">
+
+    {# ---------- Mô tả ---------- #}
+    <section class="card card--static pd-card" aria-labelledby="taskDescTitle">
+        <h2 class="pd-card__title" id="taskDescTitle">
+            <i class="fa-solid fa-align-left" aria-hidden="true"></i> Mô tả tác vụ
+        </h2>
+        {% if task.description %}
+        <p class="pd-desc">{{ task.description }}</p>
+        {% else %}
+        <p class="pd-muted">Tác vụ chưa có mô tả.{% if task.owner_id == request.user.pk %} Bấm “Chỉnh sửa” để thêm nội dung.{% endif %}</p>
+        {% endif %}
+    </section>
+
+    {# ---------- Lưới thông tin ---------- #}
+    <div class="pd-grid">
+        <section class="card card--static pd-card" aria-labelledby="taskDueTitle">
+            <h2 class="pd-card__title" id="taskDueTitle">
+                <i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Ngày đến hạn
+            </h2>
+            <p class="pd-card__value{% if task.is_overdue %} is-overdue{% endif %}">
+                {{ task.due_date|date:"d/m/Y" }}
+            </p>
+            <p class="pd-muted">Lúc {{ task.due_date|date:"H:i" }}</p>
+        </section>
+
+        <section class="card card--static pd-card" aria-labelledby="taskCreatedTitle">
+            <h2 class="pd-card__title" id="taskCreatedTitle">
+                <i class="fa-regular fa-calendar-plus" aria-hidden="true"></i> Ngày tạo
+            </h2>
+            <p class="pd-card__value">{{ task.created_at|date:"d/m/Y" }}</p>
+            <p class="pd-muted">Lúc {{ task.created_at|date:"H:i" }}</p>
+        </section>
+
+        <section class="card card--static pd-card" aria-labelledby="taskUpdatedTitle">
+            <h2 class="pd-card__title" id="taskUpdatedTitle">
+                <i class="fa-regular fa-calendar-days" aria-hidden="true"></i> Ngày cập nhật
+            </h2>
+            <p class="pd-card__value">{{ task.updated_at|date:"d/m/Y" }}</p>
+        </section>
+
+        <section class="card card--static pd-card" aria-labelledby="taskOwnerTitle">
+            <h2 class="pd-card__title" id="taskOwnerTitle">
+                <i class="fa-regular fa-user" aria-hidden="true"></i> Người tạo
+            </h2>
+            <div class="pd-person">
+                <span class="pd-avatar pd-avatar--a" aria-hidden="true">
+                    {{ task.owner.username|first|upper }}
+                </span>
+                <div class="pd-person__info">
+                    <span class="pd-person__name">
+                        {{ task.owner.get_full_name|default:task.owner.username }}
+                    </span>
+                    {% if task.owner.email %}
+                    <span class="pd-person__email">{{ task.owner.email }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <a href="{% url 'project_detail' project.pk %}" class="card pd-card">
+            <span class="pd-card__title">
+                <i class="fa-solid fa-folder-open" aria-hidden="true"></i> Thuộc dự án
+            </span>
+            <span class="pd-card__value">{{ project.title }}</span>
+            <span class="pd-muted">
+                Xem chi tiết dự án <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </span>
+        </a>
+    </div>
+</div>
+
+{# ================= POP-UP: XÁC NHẬN XÓA TÁC VỤ ================= #}
+{% if task.owner_id == request.user.pk %}
+<dialog class="pd-modal pd-modal--sm" id="deleteTaskDialog" aria-labelledby="deleteTaskTitle">
+    <div class="pd-modal__box">
+        <div class="pd-modal__head">
+            <h2 class="pd-modal__title" id="deleteTaskTitle">Xóa tác vụ này?</h2>
+            <button type="button" class="pd-icon-btn" data-close aria-label="Đóng">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <p class="pd-modal__text">Tác vụ <strong>{{ task.title }}</strong> sẽ bị xóa vĩnh viễn và không thể khôi phục.</p>
+        <form method="post" action="{% url 'task_detele' project.pk task.pk %}" class="pd-modal__actions">
+            {% csrf_token %}
+            <button type="button" class="pd-btn pd-btn--ghost" data-close>Hủy</button>
+            <button type="submit" class="pd-btn pd-btn--danger-solid">
+                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                <span>Xóa tác vụ</span>
+            </button>
+        </form>
+    </div>
+</dialog>
+{% endif %}
+
+<script>
+    (function () {
+        document.querySelectorAll('[data-open]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var dlg = document.getElementById(btn.dataset.open);
+                if (dlg && dlg.showModal) dlg.showModal();
+            });
+        });
+        document.querySelectorAll('dialog.pd-modal').forEach(function (dlg) {
+            dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+            dlg.querySelectorAll('[data-close]').forEach(function (b) {
+                b.addEventListener('click', function () { dlg.close(); });
+            });
+        });
+        document.querySelectorAll('select[data-autosubmit]').forEach(function (sel) {
+            sel.addEventListener('change', function () { sel.form.submit(); });
+        });
+    })();
+</script>
+{% endblock %}
