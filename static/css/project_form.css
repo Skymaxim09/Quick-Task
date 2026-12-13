@@ -1,0 +1,207 @@
+/* =====================================================================
+   FORM TẠO / CHỈNH SỬA DỰ ÁN (project_create.html & project_update.html)
+   Dùng chung hệ màu, .card--static, .pd-btn, .pd-alert từ base.css & project_detail.css
+   ===================================================================== */
+
+.project-form-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-width: 0;
+}
+
+/* ---------- Thanh điều hướng quay lại + tiêu đề ---------- */
+.pf-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-muted, #475569);
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.pf-back:hover {
+  color: var(--color-primary-600, #2563EB);
+  transform: translateX(-2px);
+}
+
+.pf-back:focus-visible {
+  outline: 2px solid var(--color-primary-500, #3B82F6);
+  outline-offset: 3px;
+  border-radius: 0.375rem;
+}
+
+.pf-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.pf-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-text, #0F172A);
+  overflow-wrap: anywhere;
+}
+
+.pf-subtitle {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-text-muted, #475569);
+}
+
+/* ---------- Thẻ chứa form ---------- */
+.pf-card {
+  padding: 1.5rem;
+}
+
+.pf-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4375rem;
+  min-width: 0;
+}
+
+.pf-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text, #0F172A);
+}
+
+.pf-label i {
+  width: 1rem;
+  text-align: center;
+  color: var(--color-primary-500, #3B82F6);
+}
+
+.pf-required {
+  color: var(--color-status-overdue, #EF4444);
+}
+
+/* Style trực tiếp widget do Django ProjectForm render */
+.pf-control input[type="text"],
+.pf-control input[type="date"],
+.pf-control textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.625rem 0.875rem;
+  background-color: var(--color-surface, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 0.75rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-text, #0F172A);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pf-control input[type="text"],
+.pf-control input[type="date"] {
+  height: 2.875rem;
+}
+
+.pf-control textarea {
+  min-height: 8.5rem;
+  resize: vertical;
+}
+
+.pf-control input::placeholder,
+.pf-control textarea::placeholder {
+  color: var(--color-text-placeholder, #94A3B8);
+}
+
+.pf-control input:hover,
+.pf-control textarea:hover {
+  border-color: var(--color-primary-300, #93C5FD);
+}
+
+.pf-control input:focus,
+.pf-control textarea:focus {
+  outline: none;
+  border-color: var(--color-primary-500, #3B82F6);
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.2);
+}
+
+.pf-field.has-error .pf-control input,
+.pf-field.has-error .pf-control textarea {
+  border-color: var(--color-status-overdue, #EF4444);
+}
+
+.pf-field.has-error .pf-control input:focus,
+.pf-field.has-error .pf-control textarea:focus {
+  box-shadow: 0 0 0 3px rgb(239 68 68 / 0.16);
+}
+
+.pf-hint {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted, #475569);
+}
+
+.pf-errors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-status-overdue, #EF4444);
+}
+
+.pf-errors li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* ---------- Thanh nút hành động ---------- */
+.pf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border, #E2E8F0);
+}
+
+@media (max-width: 575.98px) {
+  .pf-title {
+    font-size: 1.5rem;
+  }
+
+  .pf-card {
+    padding: 1.25rem;
+  }
+
+  .pf-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .pf-actions .pd-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-back {
+    transition-duration: 0.01ms !important;
+  }
+
+  .pf-back:hover {
+    transform: none;
+  }
+}
