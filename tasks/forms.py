@@ -1,6 +1,6 @@
 from django import forms 
 from django.contrib.auth import get_user_model
-from .models import Project, ProjectMember
+from .models import Project, ProjectMember, Task
 
 class ProjectForm(forms.ModelForm):
     class Meta:
@@ -48,4 +48,24 @@ class ProjectAddMemberForm(forms.ModelForm):
         
         self.instance.user = user
         return email # Return for save()
+        
+class TaskForm(forms.ModelForm):
+    class Meta:
+        model = Task
+        fields = ['title', 'description', 'due_date']
+        widgets = {
+            'title': forms.TextInput(attrs={'placeholder': 'Tên tác vụ'}),
+            'description': forms.Textarea(attrs={'placeholder': 'Mô tả tác vụ'}),
+            'due_date': forms.DateTimeInput(attrs={'type': 'date'})
+        }
+        
+class TaskStatusForm(forms.ModelForm):
+    class Meta:
+        model = Task
+        fields = ['status']
+        
+class TaskPriorityForm(forms.ModelForm):
+    class Meta:
+        model = Task
+        fields = ['priority']
         

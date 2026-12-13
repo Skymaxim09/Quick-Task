@@ -1,12 +1,12 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404, get_list_or_404
 from django.db import transaction, DatabaseError, OperationalError
-from django.db.models import Q
+from django.db.models import Q, Case, Value, When, IntegerField
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.utils.dateparse import parse_date
 
-from .models import Project, ProjectMember
+from .models import Project, ProjectMember, Task
 from .forms import ProjectForm, ProjectStatusForm, ProjectAddMemberForm
 
 import logging
@@ -38,14 +38,22 @@ def create_project(request):
 # Project get detail views
 @login_required
 def get_project(request, pk):
+    priority_order = Case(
+        When(priority=Task.PriorityChoice.HIGH, then=Value(1)),
+        When(priority=Task.PriorityChoice.MEDIUM, then=Value(2)),
+        When(priority=Task.PriorityChoice.LOW, then=Value(3)),
+        output_field=IntegerField(),
+    )
+    
     project = get_object_or_404(
         Project.objects.select_related('project_owner').filter(
             Q(project_owner=request.user) | Q(member=request.user) # Only member or owner can see project
-        ), pk=pk
+        ).distinct(), pk=pk
     )
     usernames = project.member.values_list('username', flat=True) # list of member's username
+    tasks = project.tasks.select_related('owner').order_by(priority_order, 'due_date')
     return render(request, 'project/project_detail.html', {
-        'project': project, 'usernames': usernames
+        'project': project, 'usernames': usernames, 'tasks': tasks
     })
 
 # Project get list views
@@ -117,7 +125,8 @@ def update_project(request, pk):
                     return render(request, 'project/project_update.html', {'form': form})
                 
                 if form.has_changed():
-                    project.save(update_fields=form.changed_data) # Only update fields that have changed
+                    # Only update fields that have changed
+                    project.save(update_fields=[*form.changed_data, 'updated_at'])
                     messages.success(request, 'Chỉnh sửa dự án thành công.')
                 return redirect('project_detail', pk=pk)
             
